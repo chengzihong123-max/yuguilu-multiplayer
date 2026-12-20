@@ -1,0 +1,14 @@
+
+{
+  "name": "yuguilu-multiplayer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "驭鬼录跨网络多人游戏服务器",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
