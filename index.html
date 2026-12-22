@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>驭鬼录：阴阳界 · 暗夜美术 V2</title>
+  <title>驭鬼录：阴阳界 · 月影古村</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -77,8 +77,10 @@
     .title-glow { text-shadow: 0 0 20px rgba(210,28,42,0.9), 0 0 44px rgba(120,8,16,0.75); }
 
     #crosshair { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 12; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    #look-zone.in-fight>div {visibility:hidden}
+    #target-badge {position:absolute;top:23vh;left:50%;transform:translateX(-50%);width:max-content;max-width:48vw;white-space:normal;text-align:center;line-height:1.35;background:#130c12ec}
     .crosshair-ring { width: 12px; height: 12px; border: 1.5px solid rgba(235,223,198,0.62); border-radius: 9999px; transition: all 0.16s ease; }
-    .crosshair-ring.active { width: 28px; height: 28px; border-color: #f5c563; box-shadow: 0 0 12px rgba(245,197,99,0.85); }
+    .crosshair-ring.active { width: 14px; height: 14px; border-color: #f5c563; box-shadow: 0 0 5px rgba(245,197,99,0.85); }
 
     #joystick-zone {
       position: fixed; left: 16px; bottom: 16px; width: 142px; height: 142px; border-radius: 9999px;
@@ -174,7 +176,7 @@
       <h1>驭鬼录<br>阴阳界</h1>
       <div class="menu-sub"><strong class="story-heading">序章 · 百鬼复苏</strong><br>阴阳失衡，百鬼复苏。黑夜不再属于活人，诡异开始侵蚀人间。<br>你是一名能够与诡异缔结契约的驭鬼者。每一次借用鬼的力量，都意味着离失控更近一步。<br>十方世界之中，七尊邪神正在苏醒。唯有驾驭百鬼、镇压鬼域、击败七大邪神，才能终结这场浩劫。<br><strong class="story-heading">究竟是人驾驭鬼，还是鬼驾驭人？</strong></div>
       <div class="menu-features">
-        <span>暗夜美术 V2</span><span>十界探索</span><span>S级副本</span><span>鬼域压制</span><span>防御反击</span><span>七大邪神</span><span>暂停存档</span>
+        <span>月影古村</span><span>十界探索</span><span>S级副本</span><span>鬼域压制</span><span>防御反击</span><span>七大邪神</span><span>暂停存档</span>
       </div>
       <button id="main-menu-start" class="menu-start" type="button" onclick="if(window.__startYuguiluGame){window.__startYuguiluGame()}else{alert('游戏脚本尚未加载完成，请用 Chrome 浏览器重新打开此文件')}">开始游戏</button>
       <div class="menu-note">建议横屏游玩 · 首次进入可能需要等待场景载入<br>游戏进度可在游戏内「暂停/存档」保存到本机</div>
@@ -880,7 +882,7 @@
         [[-5.2, i], [5.2, i]].forEach(([lx, lz]) => {
           const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 4.2, 6), new THREE.MeshStandardMaterial({ color: 0x1e1a18 }));
           post.position.set(lx, 2.1, lz); scene.add(post);
-          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd07a }));
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xbb2525 }));
           bulb.position.set(lx, 4.25, lz); scene.add(bulb);
         });
       }
@@ -995,18 +997,48 @@
       const gh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), new THREE.MeshStandardMaterial({ color: 0x1a080c, emissive: 0xef4444, emissiveIntensity: 0.65 }));
       gh.position.y = 3.65; evilGod.add(gh);
       evilGod.position.set(EVIL_GOD_POS.x, 0, EVIL_GOD_POS.z); scene.add(evilGod);
-      obstacles.push({ x: EVIL_GOD_POS.x, z: EVIL_GOD_POS.z, hw: 1.2, hd: 1.2 });
+      obstacles.push({ shrine:true,x: EVIL_GOD_POS.x, z: EVIL_GOD_POS.z, hw: 1.2, hd: 1.2 });
 
       // NPC 3D 人物与头顶名牌
-      NPCS.forEach(npc => {
-        const g = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 1.5, 10), new THREE.MeshStandardMaterial({ color: npc.color, roughness: 0.7 }));
-        body.position.y = 0.75; g.add(body);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), new THREE.MeshStandardMaterial({ color: 0xe5ccb2 }));
-        head.position.y = 1.75; g.add(head);
-        const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeSignTex(npc.name, '#0b1220', '#fde68a') }));
-        label.scale.set(2.4, 0.7, 1); label.position.y = 2.45; g.add(label);
-        g.position.set(npc.x, 0, npc.z); scene.add(g);
+      const villagers = new THREE.Group();
+      scene.add(villagers);
+      function fighting(){ return activeGhostEntities.length > 0; }
+      function syncVillagers(){
+        villagers.visible = !fighting();
+        document.getElementById('look-zone').classList.toggle('in-fight',fighting());
+        evilGod.visible = bureauRing.visible = bureauLight.visible = villagers.visible && state.world==='human';
+      }
+      function nearbyFoe(){
+        let best=null, distance=10;
+        for(const g of activeGhostEntities){
+          const d=g.mesh.position.distanceTo(state.playerPos);
+          if(g.hp>0 && g.mesh.visible && d<distance){ best=g; distance=d; }
+        }
+        return best;
+      }
+      NPCS.forEach((npc,i) => {
+        const g=new THREE.Group(), person=new THREE.Group();g.add(person);
+        const silk=new THREE.MeshStandardMaterial({map:clothTexture,color:[0x35425b,0x714037,0x467768,0x584967][i],roughness:.85,side:THREE.DoubleSide});
+        robe(person,silk,.06,[[.33,0],[.32,.09],[.235,.59],[.165,.97],[.237,1.28],[.09,1.41]]);
+        robe(person,artDark,1,[[.19,0],[.18,.09]]);
+        robe(person,artGold,.1,[[.329,0],[.33,.02]]);
+        beam(person,artSkin,[0,1.4,0],[0,1.58,0],.08,.07);
+        faceDetails(person,artSkin,1.62,.94,false);
+        oval(person,artDark,0,1.816,.045,.09,.085,.09);
+        beam(person,artGold,[-.145,1.82,.04],[.145,1.84,.04],.009,.012);
+        for(const k of [-1,1]){
+          beam(person,artGold,[k*.1,1.45,-.064],[-k*.08,1.09,-.17],.023,.017);
+          beam(person,silk,[k*.19,1.35,0],[k*.30,.81,-.14],.104,.16);
+          beam(person,artGold,[k*.30,.825,-.14],[k*.30,.803,-.14],.162,.162);
+          oval(person,artSkin,k*.3,.765,-.168,.046,.092,.055);
+          if(i===2)beam(person,artDark,[k*.102,1.73,.04],[k*.17,1.19,.115],.061,.018);
+        }
+        if(i===3)beam(person,faceBrows,[0,1.51,-.07],[0,1.19,-.22],.071,.009);
+        batchDecor(person);
+        person.rotation.y=Math.atan2(npc.x,npc.z);
+        const label = new THREE.Sprite(new THREE.SpriteMaterial({map:makeSignTex(npc.name,'#180f13','#ffe1a1')}));
+        label.scale.set(2.25,.58,1);label.position.y=2.24;g.add(label);
+        g.position.set(npc.x,0,npc.z);villagers.add(g);
       });
 
       // 第三人称主角正常人形 3D 模型（含四肢摆动动画）
@@ -1362,14 +1394,15 @@
       }
       function saveTestGame() {
         const activeGhosts = activeGhostEntities.map(g => ({ id:g.ev.id, hp:g.hp, maxHp:g.maxHp, x:g.mesh.position.x, z:g.mesh.position.z, skillIndex:g.skillIndex||0, attackCd:g.attackCd||0, skillCd:g.skillCd||0, stunTimer:g.stunTimer||0 }));
-        const data={world:state.world,hp:state.hp,maxHp:state.maxHp,san:state.san,corruption:state.corruption,lv:state.lv,exp:state.exp,sp:state.sp,stats:state.stats,items:state.items,contracted:state.contracted,activeGhostIdx:state.activeGhostIdx,activeGhosts,resolvedEvents:state.resolvedEvents,reportedEvents:state.reportedEvents,evilGodDefeated:state.evilGodDefeated,trialWorlds:state.trialWorlds,dungeonEvents:state.dungeonEvents,lives:state.lives,selectedSkillSlot:state.selectedSkillSlot||0,player:{x:state.playerPos.x,z:state.playerPos.z,yaw:state.yaw,pitch:state.pitch},isDay:state.isDay};
+        const data={world:state.world,hp:state.hp,maxHp:state.maxHp,san:state.san,corruption:state.corruption,lv:state.lv,exp:state.exp,sp:state.sp,stats:state.stats,items:state.items,contracted:state.contracted,activeGhostIdx:state.activeGhostIdx,activeGhosts,resolvedEvents:state.resolvedEvents,reportedEvents:state.reportedEvents,evilGodDefeated:state.evilGodDefeated,trialWorlds:state.trialWorlds,dungeonEvents:state.dungeonEvents,lives:state.lives,selectedSkillSlot:state.selectedSkillSlot||0,player:{x:state.playerPos.x,z:state.playerPos.z,yaw:state.yaw,pitch:state.pitch},isDay:state.isDay,cycleTimer:state.cycleTimer};
         localStorage.setItem('yuguilu_test_save_v2',JSON.stringify(data));
         document.getElementById('test-save-status').textContent='保存成功！存档在当前设备浏览器中。';
       }
       function loadTestGame() {
         try { const d=JSON.parse(localStorage.getItem('yuguilu_test_save_v2')||'null'); if(!d) throw new Error('没有找到存档');
           ['world','hp','maxHp','san','corruption','lv','exp','sp','stats','items','contracted','activeGhostIdx','resolvedEvents','reportedEvents','evilGodDefeated','trialWorlds','dungeonEvents','lives','isDay'].forEach(k=>{if(d[k]!==undefined)state[k]=d[k]});
-          state.playerPos.set(d.player?.x||0,1.72,d.player?.z||7); state.yaw=d.player?.yaw||0; state.pitch=d.player?.pitch||0;
+          state.cycleTimer=Number.isFinite(d.cycleTimer)?d.cycleTimer:(state.isDay?20:75);
+          state.playerPos.set(d.player?.x??0,1.72,d.player?.z??7); state.yaw=d.player?.yaw||0; state.pitch=d.player?.pitch||0;
           const wo=WORLD_MAP[state.world]||WORLDS[0], bg=(wo.id==='human'&&state.isDay)?wo.dayBg:wo.nightBg; scene.background.setHex(bg); scene.fog.color.setHex(bg); floorMat.map=makeFloorTex(wo.floor); floorMat.bumpMap=stonePair(wo.floor).bump; floorMat.needsUpdate=true;
           // 先彻底清除旧实体：旧版本只移除了最近的一只鬼，数组里的其他鬼仍会运行 AI 并造成隐形攻击。
           clearActiveGhostEntities(); clearProjectiles();
@@ -1382,7 +1415,7 @@
             createGhostEntity(ev);
             const g = activeGhostEntities[activeGhostEntities.length - 1];
             if (!g || g.ev.id !== saved.id) return;
-            g.mesh.position.set(Number(saved.x) || ev.x, 0, Number(saved.z) || ev.z);
+            g.mesh.position.set(Number.isFinite(saved.x)?saved.x:ev.x, 0, Number.isFinite(saved.z)?saved.z:ev.z);
             g.hp = Math.max(1, Math.min(g.maxHp, Number(saved.hp) || g.maxHp));
             g.skillIndex = Number(saved.skillIndex) || 0;
             g.attackCd = Math.max(0, Number(saved.attackCd) || 0);
@@ -1404,7 +1437,7 @@
           if (g.mesh) { g.mesh.traverse(obj=>{if(obj.geometry&&obj.geometry!==artSphere)obj.geometry.dispose();if(obj.material&&!Array.isArray(obj.material)&&![artWood,artGold,artTile,artDark,artSkin,faceLips,faceEyes,faceBrows].includes(obj.material))obj.material.dispose();}); if(g.labelTex)g.labelTex.dispose();scene.remove(g.mesh); }
           if (g.domainMesh) scene.remove(g.domainMesh);
         }
-        activeGhostEntities.length = 0;
+        activeGhostEntities.length = 0; syncVillagers();
         activeGhostEntity = null;
       }
 
@@ -1413,23 +1446,11 @@
         if (!ev.skill2) ev.skill2 = makeGhostSkillSet(ev)[1]?.name || `${ev.name}·鬼影突袭`;
         if (!ev.skillSet) ev.skillSet = makeGhostSkillSet(ev);
         const g = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: 0x49101d, emissive: ev.color, emissiveIntensity: 0.18, transparent: true, opacity: 0.86, roughness: 0.4 });
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.48, 1.65, 10), mat); torso.position.y = 1.35; g.add(torso);
-        const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.7, 0.85, 10, 1, true), mat); skirt.position.y = 0.45; g.add(skirt);
-        const gFaceTex = makeCreepyFaceTex('#ff1122');
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.33, 12, 10), new THREE.MeshStandardMaterial({ map: gFaceTex, emissive: ev.color, emissiveIntensity: 0.16 }));
-        head.position.y = 2.45; head.rotation.y = -Math.PI / 2; g.add(head);
-        const hair = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.9, 8), new THREE.MeshBasicMaterial({ color: 0x090507 }));
-        hair.position.set(0, 2.38, -0.1); hair.rotation.x = 0.18; g.add(hair);
-        const clawGeo = new THREE.CylinderGeometry(0.055, 0.02, 1.25, 6);
-        const armL = new THREE.Mesh(clawGeo, new THREE.MeshStandardMaterial({ color: 0xc2bcb3, emissive: ev.color, emissiveIntensity: 0.2 }));
-        armL.position.set(-0.46, 1.75, 0.32); armL.rotation.set(1.05, 0, -0.22); g.add(armL);
-        const armR = armL.clone(); armR.position.x = 0.46; armR.rotation.z = 0.22; g.add(armR);
         const halo = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.12, 28), new THREE.MeshBasicMaterial({ color: ev.color, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }));
         halo.rotation.x = -Math.PI / 2; halo.position.y = 0.08; g.add(halo);
 
-        for(const m of [torso,skirt,head,hair,armL,armR]){g.remove(m);m.geometry.dispose();}
-        const variant=(ev.idx||0)%5, cloth=new THREE.MeshStandardMaterial({color:[0x66121e,0x292733,0x42423b,0x23172c,0x49301b][variant],map:clothTexture,roughness:.82,side:THREE.DoubleSide});
+
+        const variant=/新娘|红衣|血嫁/.test(ev.name)?0:(ev.idx??Array.from(ev.name).reduce((a,b)=>a+b.codePointAt(0),0))%5, cloth=new THREE.MeshStandardMaterial({color:[0x66121e,0x292733,0x42423b,0x23172c,0x49301b][variant],map:clothTexture,roughness:.82,side:THREE.DoubleSide});
         const ghostSkin=new THREE.MeshStandardMaterial({color:0xc8c5c8,map:skinTexture,roughness:.76});
         const figure=new THREE.Group();g.add(figure);figure.rotation.y=Math.PI;
         robe(figure,cloth,.18,[[.69,0],[.48,.35],[.35,.85],[.24,1.4],[.32,1.8],[.15,2.05]]);
@@ -1441,6 +1462,34 @@
         for(let i=0;i<5;i++){const a=(i-2)*.16;const ribbon=beam(figure,mantle,[a,1.73,.11],[a*1.55,.30+(i%2)*.25,.22],.105,.025);ribbon.rotation.z+=(i-2)*.08;}
         const collar=new THREE.MeshStandardMaterial({color:0xc1a06c,roughness:.58,metalness:.4});for(const side of [-1,1]){beam(figure,collar,[side*.18,2.12,-.12],[-side*.08,1.56,-.27],.025,.035);}
         if(ev.isEvilGod){for(let k=0;k<8;k++){const ang=k*Math.PI/4;beam(figure,artGold,[Math.cos(ang)*.24,2.3+Math.sin(ang)*.22,.15],[Math.cos(ang)*.78,2.3+Math.sin(ang)*.78,.35],.033,.014);}}
+        // A tapered train and separate windswept locks keep the silhouette readable as the arms move.
+        const veil=new THREE.Group();figure.add(veil);
+        const hairSilk=new THREE.MeshStandardMaterial({color:0x110915,roughness:.48,side:THREE.DoubleSide});
+        const hem=new THREE.MeshStandardMaterial({color:variant===0?0xcd1734:ev.color,emissive:variant===0?0x590811:0x141021,roughness:.56,side:THREE.DoubleSide});
+        for(const side of [-1,1]){
+          for(let i=0;i<11;i++){
+            const lock=i<7, geo=new THREE.PlaneGeometry(1,1,2,14),a=geo.attributes.position;
+            for(let j=0;j<a.count;j++){
+              const t=.5-a.getY(j),edge=a.getX(j);
+              const w=(lock?.085:.19)*(1-t*.95);
+              const x=lock?.115+.014*i+t*(.18+i*.111):.24+t*(.6+.2*(i-7));
+              const y=lock?2.59-t*(.8+(i%3)*.36):1.61-1.45*t;
+              a.setXYZ(j,side*(x+.13*t*Math.sin(i*1.8+7*t)+edge*w),y+.14*t*Math.sin(i+8*t)+edge*w*.65,(lock?-.02:.08)+.45*t+.13*Math.cos(i*.72+5*t));
+            }
+            geo.computeVertexNormals();artPart(veil,geo,lock?hairSilk:i%2?hem:mantle,0,0,0);
+          }
+          beam(figure,artGold,[side*.205,2.51,-.055],[side*.235,2.18,-.12],.008,.007);
+          oval(figure,hem,side*.235,2.17,-.12,.022,.046,.022);
+          for(let i=0;i<4;i++)oval(figure,hem,side*(.145+.036*i),2.611-.02*i,-.05,.047,.038,.046);
+        }
+        robe(figure,hem,1.48,[[.27,0],[.274,.105]]);
+        robe(figure,artGold,1.49,[[.278,0],[.28,.018]]);
+        oval(figure,artGold,0,1.55,-.271,.057,.066,.02);
+        for(let i=0;i<16;i++){
+          const a=i*Math.PI/8;
+          beam(figure,i%4?mantle:hem,[.26*Math.sin(a),1.46,.26*Math.cos(a)],[.686*Math.sin(a),.18+(i%3)*.043,.686*Math.cos(a)],.012,.036);
+        }
+        batchDecor(veil);g.userData.veil=veil;
         g.userData.artFigure=figure;g.userData.artArms=figure.children.filter(o=>o.isGroup&&Math.abs(o.position.x)>.25&&o.position.y===1.95);g.userData.attackAnim=0;
         for(let i=0;i<6;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:auraTex,color:i%2?0xff183b:0x160009,transparent:true,opacity:.5,depthWrite:false}));sp.position.set(Math.cos(i)*.65,.5+i*.35,Math.sin(i)*.65);sp.scale.set(.8,1.4,1);g.add(sp);}
         const labelCanvas = createGhostLabelCanvas();
@@ -1462,7 +1511,7 @@
           dom.rotation.x = -Math.PI/2; dom.position.set(ev.x,.06,ev.z); scene.add(dom); entity.domainMesh = dom;
         }
         if(netReady) entity.hp=Math.min(entity.hp,sharedGhostHp[hpKeys.get(ev.id)]??entity.hp);
-        activeGhostEntities.push(entity);
+        activeGhostEntities.push(entity); syncVillagers();
         activeGhostEntity = entity;
         if (entity.domainLevel || ev.isEvilGod) showBossIntro(ev);
         updateGhostLabel(entity);
@@ -1566,6 +1615,7 @@
         toast(skills[state.selectedSkillSlot].name);
       }
       function updateHUD() {
+        syncVillagers();
         document.getElementById('world-badge').textContent = (WORLD_MAP[state.world] ? WORLD_MAP[state.world].name : '人间 · 侵袭界');
         document.getElementById('identity-badge').textContent = `驭鬼者 (${state.contracted.length}/${MAX_CONTRACTS})`;
         document.getElementById('lv-badge').textContent = `Lv.${state.lv}`;
@@ -1609,9 +1659,9 @@
           document.getElementById('g-name').textContent = `${activeGhostEntity.ev.rank}级 · ${activeGhostEntity.ev.name}`;
           document.getElementById('g-pct').textContent = `${pct}%`;
           document.getElementById('g-hp-bar').style.width = `${pct}%`;
-          document.getElementById('g-tip').textContent = state.contracted.length >= MAX_CONTRACTS
+          document.getElementById('g-tip').textContent = activeGhostEntity.ev.isEvilGod ? '邪神不可契约' : state.contracted.length >= MAX_CONTRACTS
             ? `契约已满 ${MAX_CONTRACTS}/${MAX_CONTRACTS}，请先解契`
-            : (pct <= 30 ? '血量已低于 30%！按 E 开启小游戏契约' : '血量低于 30% 可按 E 解谜契约');
+            : (activeGhostEntity.hp<=activeGhostEntity.maxHp*.3 ? '靠近后点「契约」开始解谜' : '血量降到 30% 后可契约');
         } else gCard.classList.add('hidden');
 
         const eqWrap = document.getElementById('equipped-slots');
@@ -1674,6 +1724,7 @@
       document.getElementById('mg-cancel-btn').addEventListener('click', closeMiniGame);
 
       function startContractPuzzles(gh) {
+        if(!gh || !activeGhostEntities.includes(gh) || gh.ev.isEvilGod || gh.hp<=0) return;
         state.paused = true;
         const modal = document.getElementById('minigame-modal');
         const body = document.getElementById('mg-body');
@@ -1828,6 +1879,7 @@
       }
 
       function finalizeContract(gh) {
+        if(!activeGhostEntities.includes(gh) || gh.ev.isEvilGod || state.resolvedEvents.includes(gh.ev.id)) return;
         const ev = gh.ev;
         state.contracted.push({ evId: ev.id, name: ev.name, rank: ev.rank, color: ev.color, hex: '#' + ev.color.toString(16).padStart(6, '0'), skill: ev.skill, skill2: ev.skill2 || makeGhostSkillSet(ev)[1]?.name || (ev.name + '·鬼影突袭'), skillSet: makeGhostSkillSet(ev), desc: SKILL_DESC[ev.skill] || '', usesLeft: ev.maxUses || -1 });
         state.activeGhostIdx = state.contracted.length - 1;
@@ -1863,9 +1915,9 @@
 
       function tryTalk() {
         if (!state.running || state.paused || state.gameOver) return;
-        if(challengeTalk())return;
+        if(!fighting() && challengeTalk())return;
         // 1. 御鬼局 / NPC 对话
-        for (const npc of NPCS) {
+        if (!fighting()) for (const npc of NPCS) {
           if (Math.hypot(state.playerPos.x - npc.x, state.playerPos.z - npc.z) < 4.5) {
             if (npc.id === 'npc_bureau' && state.world==='human') { handleBureauReport(); return; }
             openDialog(npc.role, npc.name, npc.text, [
@@ -1879,7 +1931,7 @@
           }
         }
         // 2. 邪神
-        if (state.world === 'human' && Math.hypot(state.playerPos.x - EVIL_GOD_POS.x, state.playerPos.z - EVIL_GOD_POS.z) < 4.5) {
+        if (!fighting() && state.world === 'human' && Math.hypot(state.playerPos.x - EVIL_GOD_POS.x, state.playerPos.z - EVIL_GOD_POS.z) < 4.5) {
           openDialog('被侵蚀的邪神', '镇岳邪神', '“凡人，献出 10 理智换取镇魂丹？”', [
             { label: '献出 10 理智换「镇魂丹 ×1」', action: () => { state.san = Math.max(10, state.san - 10); state.items.pill++; } },
             { label: '退开', action: () => {} }
@@ -1921,8 +1973,14 @@
 
       function tryInteract() {
         if (!state.running || state.paused || state.gameOver) return;
-        if(challengeTalk())return;
-        if(state.world!=='human'&&NPCS.some(n=>Math.hypot(state.playerPos.x-n.x,state.playerPos.z-n.z)<4.5)){tryTalk();return;}
+        if(!fighting() && challengeTalk())return;
+        const target=nearbyFoe();
+        if(target && !target.ev.isEvilGod && target.hp<=target.maxHp*.30){
+          if(state.contracted.length>=MAX_CONTRACTS) return toast('契约已满，请先解契');
+          activeGhostEntity=target;
+          startContractPuzzles(target); return;
+        }
+        if(!fighting()&&state.world!=='human'&&NPCS.some(n=>Math.hypot(state.playerPos.x-n.x,state.playerPos.z-n.z)<4.5)){tryTalk();return;}
         // 所有等级的鬼统一采用媒介触碰触发，并先弹出确认对话框。
         {
           const nearbyGhost = getWorldEvents(state.world).find(ev =>
@@ -1944,13 +2002,13 @@
           }
         }
 
-        if (state.world === 'human' && Math.hypot(state.playerPos.x - BUREAU_POS.x, state.playerPos.z - (BUREAU_POS.z + 3.6)) < 5.0) { handleBureauReport(); return; }
+        if (!fighting() && state.world === 'human' && Math.hypot(state.playerPos.x - BUREAU_POS.x, state.playerPos.z - (BUREAU_POS.z + 3.6)) < 5.0) { handleBureauReport(); return; }
         if (Math.hypot(state.playerPos.x - PORTAL_POS.x, state.playerPos.z - PORTAL_POS.z) < 4.5) {
           if (state.world === 'human' && getHighestRankIdx() < RANKS.indexOf('B')) {
             openDialog('阴阳界门 · 禁区警告', '鬼界入口', '进入「鬼的世界」前需至少契约 1 只 B 级及以上诡异！否则踏入 5 秒内必死。确定强行进入？', [
               { label: '我已准备，强行踏入鬼界', action: () => {
                 state.world = 'ghost';
-                activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; activeGhostEntity=null;
+                activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; syncVillagers(); activeGhostEntity=null;
                 clearProjectiles(); state.playerPos.set(0, 1.72, 24);
                 scene.fog.color.setHex(0x26040a); scene.background.setHex(0x26040a);
                 floorMat.map = makeFloorTex('#2a0b12'); state.ghostWorldDeathTimer = 5.0; rebuildEventMarkers(); updateHUD();
@@ -1960,7 +2018,7 @@
             return;
           }
           state.world = state.world === 'human' ? 'ghost' : 'human';
-          activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; activeGhostEntity=null;
+          activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; syncVillagers(); activeGhostEntity=null;
           clearProjectiles();
           state.playerPos.set(0, 1.72, state.world === 'human' ? 12 : 24);
           scene.fog.color.setHex(state.world === 'human' ? 0x090b10 : 0x26040a);
@@ -1968,21 +2026,14 @@
           floorMat.map = makeFloorTex(state.world === 'human' ? '#1c1e24' : '#2a0b12');
           state.ghostWorldDeathTimer = 5.0; rebuildEventMarkers(); updateHUD(); return;
         }
-        if (activeGhostEntity && activeGhostEntity.mesh.position.distanceTo(state.playerPos) < 10) {
-          const isLow = ['E','D','C','B','A'].includes(activeGhostEntity.ev.rank);
-          if (state.isDay && isLow) {
-            toast('白天阳气压制：诡异仍在场，但战力下降。');
-            return;
-          }
+        if (target) {
+          activeGhostEntity=target;
+          if(activeGhostEntity.ev.isEvilGod) return toast('邪神不可契约');
           if (state.contracted.length >= MAX_CONTRACTS) {
             toast(`契约已达上限（${MAX_CONTRACTS}/${MAX_CONTRACTS}）！请先在底部点击「解契」空出灵位！`);
             return;
           }
-          if (activeGhostEntity.hp <= activeGhostEntity.maxHp * 0.30) {
-            startContractPuzzles(activeGhostEntity);
-          } else {
-            toast(`鬼血量高于 30%（当前 ${Math.round(activeGhostEntity.hp / activeGhostEntity.maxHp * 100)}%），请先用 [F] 鬼击削弱！`);
-          }
+          toast(`当前血量 ${Math.ceil(target.hp / target.maxHp * 100)}% · 降到 30% 后可契约`);
           return;
         }
         tryTalk();
@@ -2046,7 +2097,7 @@
           if(ev.isEvilGod){if(!state.trialWorlds.includes(state.world))state.trialWorlds.push(state.world);if(!state.evilGodDefeated.includes(ev.id))state.evilGodDefeated.push(ev.id);toast(`邪神讨伐 ${state.evilGodDefeated.length}/7！`);}
           if(target.domainMesh)scene.remove(target.domainMesh);
           spawnSkillFX(ev.color, target.mesh.position, true);
-          scene.remove(target.mesh); activeGhostEntities.splice(activeGhostEntities.indexOf(target),1); if(activeGhostEntity===target)activeGhostEntity=null;
+          scene.remove(target.mesh); activeGhostEntities.splice(activeGhostEntities.indexOf(target),1); if(activeGhostEntity===target)activeGhostEntity=null; syncVillagers();
           rebuildEventMarkers(); state.san = Math.min(100, state.san + 10);
           grantExp(65 + RANKS.indexOf(ev.rank) * 35);
           toast(ev.isEvilGod ? `已击败邪神【${ev.name}】！七邪神进度 ${state.evilGodDefeated.length}/7` : `斩杀 ${ev.rank}级【${ev.name}】！快回御鬼局归档！`);
@@ -2108,6 +2159,7 @@
       function resolveObstacles(pos, rad) {
         const lim = 72; pos.x = Math.max(-lim, Math.min(lim, pos.x)); pos.z = Math.max(-lim, Math.min(lim, pos.z));
         for (const o of obstacles) {
+          if(o.shrine && !evilGod.visible) continue;
           const cx = Math.max(o.x - o.hw, Math.min(pos.x, o.x + o.hw));
           const cz = Math.max(o.z - o.hd, Math.min(pos.z, o.z + o.hd));
           const dx = pos.x - cx, dz = pos.z - cz, ds = dx * dx + dz * dz;
@@ -2162,7 +2214,7 @@
           const ry = dx * Math.sin(state.yaw) + dz * Math.cos(state.yaw);
           if (rx * rx + ry * ry < 42 * 42) { radarCtx.fillStyle = col; radarCtx.beginPath(); radarCtx.arc(48 + rx, 48 + ry, sz, 0, Math.PI * 2); radarCtx.fill(); }
         };
-        if (state.world === 'human') { plot(0, 0, '#f5c563', 3.5); plot(BUREAU_POS.x, BUREAU_POS.z, '#38bdf8', 4.5); }
+        if (state.world === 'human') { plot(0, 0, '#f5c563', 3.5); if(!fighting()) plot(BUREAU_POS.x, BUREAU_POS.z, '#38bdf8', 4.5); }
         plot(PORTAL_POS.x, PORTAL_POS.z, '#a855f7', 4);
         getWorldEvents(state.world).forEach(ev => { if (!state.resolvedEvents.includes(ev.id)) plot(ev.x, ev.z, RANK_COLORS[ev.rank], 3); });
         radarCtx.fillStyle = '#fff'; radarCtx.beginPath(); radarCtx.arc(48, 48, 2.5, 0, Math.PI * 2); radarCtx.fill();
@@ -2315,7 +2367,7 @@
         Sound.init();
         try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (_) {}
         state.running = true; state.paused = false; state.gameOver = false;
-        state.world = 'human'; state.lives = 3; state.touchPromptId = null; state.isDay = true; scene.background.setHex(0x7b96b8); scene.fog.color.setHex(0x8da6c7); scene.fog.density = 0.012; hemiLight.intensity = 1.55; ambientDay.intensity = 0.45; handLight.intensity = 0.4; state.hp = 100; state.maxHp = 100; state.san = 100; state.corruption = 0;
+        state.world = 'human'; state.lives = 3; state.touchPromptId = null; state.isDay = false; state.cycleTimer=25; scene.background.setHex(0x7b96b8); scene.fog.color.setHex(0x8da6c7); scene.fog.density = 0.012; hemiLight.intensity = 1.55; ambientDay.intensity = 0.45; handLight.intensity = 0.4; state.hp = 100; state.maxHp = 100; state.san = 100; state.corruption = 0;
         realmTime=0; realmCooldown=0; auraTime=0; state.talismanCount = 0;
         state.contracted = [{
           evId: 'starter_e', name: '哭泣纸童', rank: 'E',
@@ -2328,7 +2380,7 @@
         state.controlledTimer = 0; elControlUI.classList.remove('show');
         state.lv = 1; state.exp = 0; state.sp = 0; state.stats = { vitality: 1, power: 1, calm: 1, dodge: 1 };
         state.playerPos.set(0, 1.72, 7.0); state.yaw = 0; state.pitch = 0;
-        activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; activeGhostEntity = null;
+        activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; syncVillagers(); activeGhostEntity = null;
         clearProjectiles(); rebuildEventMarkers();
         document.getElementById('start-screen').classList.add('hidden');
         document.getElementById('end-screen').classList.add('hidden');
@@ -2376,7 +2428,7 @@
       function enterWorld(wid, px = 0, pz = 12) {
         const wo = WORLD_MAP[wid] || WORLDS[0];
         state.world = wo.id;
-        activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; activeGhostEntity = null; clearProjectiles();
+        activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; syncVillagers(); activeGhostEntity = null; clearProjectiles();
         state.playerPos.set(px, 1.72, pz);
         const bg = (wo.id === 'human' && state.isDay) ? wo.dayBg : wo.nightBg;
         scene.background.setHex(bg);
@@ -2577,16 +2629,197 @@
       const glyphs={'btn-counter':'盾','btn-dodge':'疾','btn-talk':'言','btn-lock':'◎','btn-skill':'印','btn-skill-switch':'⇄','btn-kill':'爪','btn-realm':'域','btn-interact':'符'};Object.entries(glyphs).forEach(([id,g])=>{const el=document.getElementById(id);if(el)el.dataset.glyph=g;});
       const rainN=900,rainArray=new Float32Array(rainN*6);for(let i=0;i<rainN;i++){let j=i*6;rainArray[j]=(Math.random()-.5)*34;rainArray[j+1]=Math.random()*14;rainArray[j+2]=(Math.random()-.5)*34;}
       const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainArray,3));const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xa2c0df,transparent:true,opacity:.25,depthWrite:false}));rain.frustumCulled=false;scene.add(rain);
-      const lanternLights=[];for(const [x,z] of [[-14,10],[-14,-10],[0,-27],[25,-12]]){const l=new THREE.PointLight(0xff3218,1.5,14,2);l.position.set(x,3,z);scene.add(l);lanternLights.push(l);}
-      const moonTexCanvas=canvasArt(256),mx=moonTexCanvas.getContext('2d');const mg=mx.createRadialGradient(128,128,0,128,128,122);mg.addColorStop(0,'#f4f3df');mg.addColorStop(.87,'#d1e0f2');mg.addColorStop(1,'#9ab0d8');mx.fillStyle=mg;mx.fillRect(0,0,256,256);for(let k=0;k<75;k++){let x=Math.random()*256,y=Math.random()*256,r=3+Math.random()*22;mx.fillStyle='rgba(62,79,112,.10)';mx.beginPath();mx.arc(x,y,r,0,Math.PI*2);mx.fill();}mx.globalCompositeOperation='destination-in';mx.fillStyle='white';mx.beginPath();mx.arc(128,128,122,0,Math.PI*2);mx.fill();const moonTex=new THREE.CanvasTexture(moonTexCanvas);const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:moonTex,transparent:true,fog:false,depthWrite:false}));moon.scale.set(9,9,1);moon.position.set(-48,39,-70);scene.add(moon);
+      const lanternLights=[];for(const [x,z] of [[-4.28,1],[4.28,1],[-4.28,-9],[4.28,-9]]){const l=new THREE.PointLight(0xff3218,1.5,14,2);l.position.set(x,3,z);scene.add(l);lanternLights.push(l);}
+      const moonTexCanvas=canvasArt(256),mx=moonTexCanvas.getContext('2d');const mg=mx.createRadialGradient(128,128,0,128,128,122);mg.addColorStop(0,'#f4f3df');mg.addColorStop(.87,'#d1e0f2');mg.addColorStop(1,'#9ab0d8');mx.fillStyle=mg;mx.fillRect(0,0,256,256);for(let k=0;k<75;k++){let x=Math.random()*256,y=Math.random()*256,r=3+Math.random()*22;mx.fillStyle='rgba(62,79,112,.19)';mx.beginPath();mx.arc(x,y,r,0,Math.PI*2);mx.fill();}mx.globalCompositeOperation='destination-in';mx.fillStyle='white';mx.beginPath();mx.arc(128,128,122,0,Math.PI*2);mx.fill();const moonTex=new THREE.CanvasTexture(moonTexCanvas);moonTex.encoding=THREE.sRGBEncoding;const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:moonTex,toneMapped:false,transparent:true,fog:false,depthWrite:false}));moon.scale.set(18,18,1);moon.position.set(-48,39,-70);scene.add(moon);
       const mist=new THREE.Group();scene.add(mist);for(let i=0;i<20;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:0x9ba6c5,transparent:true,opacity:.10,depthWrite:false}));sp.scale.set(9+i%3*4,2.5+i%4*.25,1);mist.add(sp);}
       function setQuality(){const dpr=[.75,1,1.35,1.7][quality];renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,dpr));renderer.shadowMap.enabled=quality>=2;renderer.setSize(innerWidth,innerHeight);rainGeo.setDrawRange(0,[180,520,1100,1800][quality]);qualityButton.textContent='画质·'+qualityNames[quality];scene.traverse(o=>{if(o.isMesh&&o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);}});try{localStorage.setItem('yuguilu_graphics_v2',String(quality));}catch(_){}}
       qualityButton.onclick=()=>{quality=(quality+1)%4;setQuality();};setQuality();
+      // Moonlit village. A single static mesh batch per repeated material.
+      const village=new THREE.Group();scene.add(village);
+      const timber=new THREE.MeshStandardMaterial({color:0x52202a,map:woodTexture,roughness:.71});
+      const vermilion=new THREE.MeshBasicMaterial({color:0xf41916,toneMapped:false});
+      const lampShade=new THREE.MeshBasicMaterial({color:0x951523});
+      const litWindow=new THREE.MeshBasicMaterial({color:0x91402a});
+      const eave=new THREE.MeshStandardMaterial({color:0x171222,roughness:.56});
+      const cubeGeo=new THREE.BoxGeometry(1,1,1);
+      const joinery=(parent,mat,x,y,z,w,h,d)=>artPart(parent,cubeGeo,mat,x,y,z,w,h,d);
+      function curvedRoof(root,w,base){
+        for(const side of [-1,1]){
+          let prev;
+          for(let j=0;j<=12;j++){
+            const u=j/6-1,tip=Math.abs(u)**4;
+            const point=[u*w,base+.82*tip,side*1.28];
+            if(prev){
+              beam(root,eave,prev,point,.115,.115);
+              beam(root,artGold,[prev[0],prev[1]-.11,prev[2]],[point[0],point[1]-.11,point[2]],.026,.026);
+            }
+            beam(root,eave,point,[u*w,base+1.06+.3*tip,0],.085,.085);
+            prev=point;
+          }
+          const geo=new THREE.PlaneGeometry(2*w,1,24,5),a=geo.attributes.position;
+          for(let j=0;j<a.count;j++){
+            const t=a.getY(j)+.5,tip=Math.pow(a.getX(j)/w,4);
+            a.setXYZ(j,a.getX(j),base+1.06*(1-t)**1.6+tip*(.3+.52*t),side*t*1.28);
+          }
+          geo.computeVertexNormals();eave.side=THREE.DoubleSide;artPart(root,geo,eave,0,0,0);
+        }
+        joinery(root,eave,0,base+1.12,0,2*w,.18,.22);
+      }
+      function lantern(parent,x,y,z){
+        const l=new THREE.Group();l.position.set(x,y,z);parent.add(l);
+        oval(l,vermilion,0,0,0,.34,.46,.34);
+        for(let k=-2;k<=2;k++){
+          const r=.343*Math.sqrt(1-(k*.36)**2);
+          artPart(l,new THREE.CylinderGeometry(r,r,.021,16),lampShade,0,k*.164,0);
+        }
+        for(const side of [-1,1])joinery(l,artGold,0,side*.435,0,.32,.095,.32);
+        joinery(l,timber,0,.61,0,.032,.33,.032);
+        joinery(l,lampShade,0,-.68,0,.09,.42,.09);
+      }
+      const streetLamps=[];
+      for(const z of [1,-9,-21]){
+        for(const side of [-1,1]){
+          const x=side*5.35;
+          const p=new THREE.Group();p.position.set(x,0,z);village.add(p);
+          joinery(p,timber,0,2.24,0,.21,4.48,.22);
+          joinery(p,artDark,0,.27,0,.45,.54,.45);
+          joinery(p,timber,-side*.5,4.04,0,1.76,.16,.22);
+          beam(p,timber,[0,3.22,0],[-side*.74,4,0],.068,.068);
+          for(const y of [.56,3.84,4.32])joinery(p,artGold,0,y,0,.25,.065,.25);
+          lantern(p,-side*1.07,3.22,0);
+          streetLamps.push([x-side*1.07,z]);
+        }
+      }
+      const arch=new THREE.Group();arch.position.z=-15;village.add(arch);
+      for(const k of [-1,1]){
+        joinery(arch,timber,4.4*k,2.65,0,.39,5.3,.41);
+        joinery(arch,artDark,4.4*k,.48,0,.64,.96,.64);
+        for(let j=0;j<3;j++)joinery(arch,timber,4.4*k,4.6+j*.19,0,1.1+j*.55,.2,.74+j*.24);
+        lantern(arch,3.32*k,3.73,0);
+      }
+      joinery(arch,timber,0,4.78,0,10,.54,.5);
+      joinery(arch,artGold,0,4.52,0,10,.05,.57);
+      curvedRoof(arch,6,5.2);
+      const plaque=artPart(arch,new THREE.PlaneGeometry(2.55,.81),new THREE.MeshBasicMaterial({map:makeSignTex('幽冥古村','#1c1017','#f7cc86')}),0,4.86,.33);
+      // Layer the skyline beyond the playable streets.
+      for(let i=0;i<24;i++){
+        const a=i*Math.PI/12,b=new THREE.Group(),r=55+(i%3)*3;
+        b.position.set(Math.sin(a)*r,0,-Math.cos(a)*r);b.rotation.y=-a;village.add(b);
+        const levels=1+(i*7%4);
+        for(let j=0;j<levels;j++){
+          const w=5.6-j*.69,y=3.25*j;
+          joinery(b,eave,0,y+1.53,0,w*1.55,3.1,6);
+          joinery(b,artDark,0,y+3.1,0,w*2,.33,7.4);
+          for(const side of [-1,1])beam(b,eave,[side*w*.76,y+3.15,3.6],[side*w*1.12,y+3.81,3.6],.25,.05);
+          for(let m=-2;m<=2;m++)if((j+i+m)%3)joinery(b,litWindow,m*w*.26,y+1.8,3.02,.47,1.14,.1);
+        }
+      }
+      let seed=2359;
+      // Timber side elevations facing the central lane.
+      for(const [cx,cz,w,d,h] of [[-18,12,8,7,5.2],[-18,-12,8,7,5.2],[26,-16,9,7,5.6],[14,-10,8.5,6.5,6]]){
+        const wall=new THREE.Group();wall.position.set(cx-Math.sign(cx)*(w/2+.05),0,cz);
+        wall.rotation.y=-Math.sign(cx)*Math.PI/2;village.add(wall);
+        joinery(wall,timber,0,h*.49,0,d,h*.98,.12);
+        for(let i=-2;i<=2;i++){
+          const x=i*d*.19;
+          joinery(wall,eave,x,h*.46,.094,d*.16,h*.53,.13);
+          joinery(wall,litWindow,x,h*.5,.17,d*.121,h*.286,.06);
+          for(let k=-2;k<=2;k++)joinery(wall,timber,x+k*d*.024,h*.5,.23,.07,h*.31,.09);
+          for(let k=-1;k<=1;k++)joinery(wall,timber,x,h*.5+k*h*.088,.25,d*.135,.087,.07);
+        }
+        for(const y of [.36,h*.33,h*.67,h*.94])joinery(wall,eave,0,y,.2,d+.15,.17,.47);
+        for(const side of [-1,1])joinery(wall,artWood,side*d*.486,h*.5,.2,.18,h,.27);
+      }
+      // Crimson canopy framing the gate. Foliage shares a single geometry batch.
+      const leafShape=new THREE.Shape();
+      leafShape.moveTo(0,.19);
+      for(const [x,y] of [[.035,.06],[.12,.105],[.086,.014],[.156,.018],[.048,-.058],[0,-.15],[-.048,-.058],[-.156,.018],[-.086,.014],[-.12,.105],[-.035,.06],[0,.19]])leafShape.lineTo(x,y);
+      const leafGeo=new THREE.ShapeGeometry(leafShape);
+      const maple=new THREE.MeshStandardMaterial({color:0x841224,side:THREE.DoubleSide,roughness:.86});
+      for(const side of [-1,1]){
+        const tree=new THREE.Group();village.add(tree);tree.position.set(side*8.4,0,-3);
+        beam(tree,artWood,[0,0,0],[-side*1.2,5.5,0],.38,.19);
+        for(let i=0;i<8;i++){
+          const tip=[-side*(1.9+randCloud()*3.7),5.3+randCloud()*2.6,randCloud()*5-2.5];
+          beam(tree,artWood,[-side*.98,4.44,0],tip,.12,.018);
+          for(let j=0;j<54;j++){
+            const o=artPart(tree,leafGeo,maple,tip[0]+randCloud()*2-1,tip[1]+randCloud()*1.4-.68,tip[2]+randCloud()*2-1);
+            o.scale.setScalar(.48+randCloud()*.8);o.rotation.set(randCloud()*3,randCloud()*3,randCloud()*3);
+          }
+        }
+      }
+      batchDecor(village);
+      const glowCanvas=canvasArt(128),gx=glowCanvas.getContext('2d'),gl=gx.createRadialGradient(64,64,1,64,64,64);
+      gl.addColorStop(0,'rgba(255,150,65,.94)');gl.addColorStop(.21,'rgba(255,47,31,.46)');gl.addColorStop(1,'rgba(195,0,22,0)');
+      gx.fillStyle=gl;gx.fillRect(0,0,128,128);
+      const glowMat=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowCanvas),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false});
+      for(const [x,z] of streetLamps){const sp=new THREE.Sprite(glowMat);sp.position.set(x,3.23,z);sp.scale.set(3.5,3.5,1);village.add(sp);}
+      const moonOffset=new THREE.Vector3(22,25,-77);
+      const skyC=canvasArt(1024);skyC.height=512;
+      const skyX=skyC.getContext('2d');
+      const nightGrad=skyX.createLinearGradient(0,0,0,285);
+      nightGrad.addColorStop(0,'#02030a');nightGrad.addColorStop(.53,'#101325');nightGrad.addColorStop(.86,'#43405a');nightGrad.addColorStop(1,'#a16a74');
+      skyX.fillStyle=nightGrad;skyX.fillRect(0,0,1024,512);
+
+      function randCloud(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;}
+      for(let i=0;i<480;i++){
+        const x=randCloud()*1024,y=randCloud()*240;
+        skyX.fillStyle='rgba(239,232,228,'+randCloud()*.7+')';skyX.fillRect(x,y,1,1);
+      }
+      for(let n=8;n<=256;n*=2){
+        const noise=canvasArt(n),ctx=noise.getContext('2d');
+        for(let j=0;j<n;j++)for(let k=0;k<n;k++){
+          ctx.fillStyle=randCloud()>.48?'#090714':'#9384a3';ctx.fillRect(k,j,1,1);
+        }
+        skyX.globalAlpha=.22*Math.pow(8/n,.28);skyX.drawImage(noise,0,0,1024,425);
+      }
+      const skyTex=new THREE.CanvasTexture(skyC);skyTex.encoding=THREE.sRGBEncoding;
+      const skyShell=new THREE.Mesh(new THREE.SphereGeometry(128,48,32),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,toneMapped:false,depthWrite:false}));
+      skyShell.renderOrder=-50;scene.add(skyShell);
+      const moonGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:0x9994ff,blending:THREE.AdditiveBlending,fog:false,transparent:true,opacity:.72,depthWrite:false}));
+      moonGlow.scale.set(58,58,1);scene.add(moonGlow);
+      // Project the reflected lantern positions onto the paving, broken up by the stone texture.
+      const rainSheen={value:0};
+      floorMat.onBeforeCompile=shader=>{
+        shader.uniforms.rainSheen=rainSheen;
+        shader.vertexShader='varying vec3 streetPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n streetPos=(modelMatrix*vec4(position,1.)).xyz;');
+        shader.fragmentShader='varying vec3 streetPos; uniform float rainSheen;\n'+shader.fragmentShader.replace('#include <tonemapping_fragment>',`
+          if(rainSheen>0.0){
+            vec2 p=streetPos.xz+(streetPos.xz-cameraPosition.xz)*3.22/max(.4,cameraPosition.y);
+            float stone=texture2D(map,vUv).g;
+            float jitter=fract(sin(dot(floor(streetPos.xz*vec2(7.,55.)),vec2(12.9898,78.233)))*43758.54);
+            float x=abs(p.x)-4.28+(jitter-.5)*1.25;
+            float z=min(abs(p.y-1.),min(abs(p.y+9.),abs(p.y+21.)));
+            float streak=1./(1.+x*x*3.5+z*z*.13);
+            gl_FragColor.rgb*=.48;
+            gl_FragColor.rgb+=rainSheen*vec3(1.,.048,.045)*streak*smoothstep(.06,.32,stone)*(.17+jitter*jitter*1.25);
+          }
+          #include <tonemapping_fragment>`);
+      };
+      // Carved shrine instead of a featureless cone.
+      evilGod.remove(gb,gh);godBase.material.color.setHex(0x1e1623);
+      for(let i=0;i<3;i++){
+        const w=1.7-i*.36,y=1.23+i*.77;
+        joinery(evilGod,timber,0,y+.26,0,w*.7,.57,w*.7);
+        joinery(evilGod,eave,0,y+.62,0,w,.16,w);
+        for(let j=-1;j<=1;j++)joinery(evilGod,vermilion,j*w*.16,y+.26,w*.36,.075,.34,.07);
+      }
+      beam(evilGod,artGold,[0,3.42,0],[0,4.18,0],.14,.012);
+      batchDecor(evilGod);
       const mistTint=new THREE.Color(0x7d8298);let visualWorld='';function visualWeather(dt,now){const human=state.world==='human',day=human&&state.isDay,wo=WORLD_MAP[state.world]||WORLDS[0];rain.visible=human&&!day;moon.visible=human&&!day;skyline.visible=human;
+        village.visible=human;
+        rainSheen.value=human&&!day?(quality===0?.52:1):0;
+        skyShell.visible=moonGlow.visible=moon.visible;
+        skyShell.position.copy(camera.position);
+        moon.position.copy(camera.position).add(moonOffset);moonGlow.position.copy(moon.position);moonGlow.renderOrder=-4;moon.renderOrder=-3;
+        glowMat.opacity=day?.22:.92;
+        templeLight.intensity=human?(day?1.6:.24):0;
+        if(bureauLight.visible)bureauLight.intensity=day?1.5:.36;
+        floorMat.color.setHex(human&&!day?0x75637a:0xffffff);
         if(visualWorld!==state.world){visualWorld=state.world;for(const l of lanternLights)l.visible=false;}
-        lanternLights.forEach((l,i)=>{l.visible=human&&!day&&quality>=1;l.intensity=(quality===1?.9:1.65)+.15*Math.sin(now*.003+i);});
+        lanternLights.forEach((l,i)=>{l.visible=human&&!day&&quality>=1;l.intensity=(quality===1?1.7:2.1)+.15*Math.sin(now*.003+i);});
         floorMat.roughness=day?.78:human?.35:.58;floorMat.envMapIntensity=day?.35:human?1.05:.5;floorMat.bumpScale=quality===0?.006:.018;
-        if(human){scene.background.setHex(day?0x77818a:0x090e1b);scene.fog.color.setHex(day?0x77818a:0x15192a);scene.fog.density=day?.014:.022;sunMoonLight.color.setHex(day?0xffe5bf:0xa7bfff);sunMoonLight.intensity=day?1.05:1.1;hemiLight.intensity=day?.95:.52;ambientDay.intensity=day?.29:.12;handLight.intensity=day?.48:1.1;}
+        if(human){scene.background.setHex(day?0x77818a:0x090e1b);scene.fog.color.setHex(day?0x77818a:0x37263a);scene.fog.density=day?.014:.018;sunMoonLight.color.setHex(day?0xffe5bf:0xa7bfff);sunMoonLight.intensity=day?1.05:1.1;hemiLight.intensity=day?.95:.52;ambientDay.intensity=day?.29:.12;handLight.intensity=day?.48:1.1;}
         else{scene.background.setHex(wo.nightBg);scene.fog.color.setHex(wo.nightBg);scene.fog.density=.024;hemiLight.intensity=.62;ambientDay.intensity=.15;sunMoonLight.intensity=.70;handLight.intensity=1.2;}
         mist.visible=quality>0;for(let i=0;i<mist.children.length;i++){const m=mist.children[i],a=i*2.399,r=7+(i%5)*5;m.visible=i<[0,8,14,20][quality];m.position.set(camera.position.x+Math.cos(a+now*.00005)*r,.65+i%3*.38,camera.position.z+Math.sin(a+now*.00007)*r);m.material.color.setHex(human?0x9ba6c5:wo.nightBg).lerp(mistTint,.4);m.material.opacity=day?.055:.12;}
         if(rain.visible){rain.position.set(camera.position.x,0,camera.position.z);for(let i=0;i<[90,260,550,900][quality];i++){let j=i*6;rainArray[j+1]-=dt*13;if(rainArray[j+1]<0)rainArray[j+1]=14;rainArray[j+3]=rainArray[j]-.09;rainArray[j+4]=rainArray[j+1]+.48;rainArray[j+5]=rainArray[j+2];}rainGeo.attributes.position.needsUpdate=true;}}
@@ -2783,7 +3016,7 @@
           const isLowRank = ['E','D','C','B','A'].includes(g.ev.rank);
           g.mesh.visible = true;
           g.atk = Math.round((g.ev.isEvilGod ? 118 : RANK_ATK[g.ev.rank]) * (state.isDay ? 0.68 : 1));
-          if(g.ev.isEvilGod){const stage=g.hp/g.maxHp<=.3?3:g.hp/g.maxHp<=.5?2:1;if(stage!==g.bossStage){g.bossStage=stage;g.mesh.scale.setScalar(1+(stage-1)*.55);g.skillCd=1.5;g.stunTimer=1.5;spawnSkillFX(0xff0033,g.mesh.position,true);toast(`${g.ev.name} · 第${stage}阶段 · ${stage*5}鬼技`);}} g.phase += dt * 3; if(g.mesh.userData.artFigure)g.mesh.userData.artFigure.rotation.z=Math.sin(g.phase)*.045; g.mesh.position.y = Math.sin(g.phase) * 0.16;
+          if(g.ev.isEvilGod){const stage=g.hp/g.maxHp<=.3?3:g.hp/g.maxHp<=.5?2:1;if(stage!==g.bossStage){g.bossStage=stage;g.mesh.scale.setScalar(1+(stage-1)*.55);g.skillCd=1.5;g.stunTimer=1.5;spawnSkillFX(0xff0033,g.mesh.position,true);toast(`${g.ev.name} · 第${stage}阶段 · ${stage*5}鬼技`);}} g.phase += dt * 3; if(g.mesh.userData.veil)g.mesh.userData.veil.rotation.y=Math.sin(g.phase*.76)*.115; if(g.mesh.userData.artFigure)g.mesh.userData.artFigure.rotation.z=Math.sin(g.phase)*.045; g.mesh.position.y = Math.sin(g.phase) * 0.16;
           if(g.domainMesh){g.domainMesh.position.set(g.mesh.position.x,.06,g.mesh.position.z);g.domainMesh.rotation.z+=dt*.22;g.domainMesh.material.opacity=.35+Math.sin(now*.003)*.12;const inside=g.mesh.position.distanceTo(state.playerPos)<6.1;if(inside){state.san=Math.max(0,state.san-dt*(g.domainLevel===1?1.0:1.7)*sanityFactor());if(g.domainLevel>=3&&state.dodgeTimer>0)state.dodgeTimer=0;}}
           if (g.stunTimer > 0) g.stunTimer -= dt;
           else if (state.timeStopTimer > 0 || state.stealthTimer > 0) { /* 冻结/隐身 */ }
@@ -2871,7 +3104,11 @@
         const distPortalNow = Math.hypot(state.playerPos.x - PORTAL_POS.x, state.playerPos.z - PORTAL_POS.z);
         const tBadge = document.getElementById('target-badge');
         const cRing = document.getElementById('crosshair-ring');
-        if (distPortalNow < 7.5) {
+        const readyTarget=nearbyFoe();
+        if(readyTarget && !readyTarget.ev.isEvilGod && readyTarget.hp<=readyTarget.maxHp*.3){
+          cRing.classList.add('active');tBadge.classList.remove('hidden');
+          tBadge.textContent=readyTarget.ev.name+' · '+(state.contracted.length>=MAX_CONTRACTS?'契约已满':'可契约 · 点击契约 / E');
+        } else if (distPortalNow < 7.5) {
           cRing.classList.add('active');
           tBadge.classList.remove('hidden');
           tBadge.textContent = state.world === 'human'
