@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>驭鬼录：阴阳界 · 御鬼局版</title>
+  <title>驭鬼录：阴阳界 · 暗夜美术 V2</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -18,9 +18,9 @@
 
     #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
 
-    /* 上半屏转视角感应区 */
+    /* 下移后的转视角感应区 */
     #look-zone {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 50vh; z-index: 9; touch-action: none;
+      position: fixed; top: 12vh; left: 0; width: 100vw; height: 60vh; z-index: 9; touch-action: none;
       background: linear-gradient(180deg, rgba(245, 197, 99, 0.045) 0%, transparent 65%);
       border-bottom: 1px dashed rgba(245, 197, 99, 0.14);
     }
@@ -81,14 +81,14 @@
     .crosshair-ring.active { width: 28px; height: 28px; border-color: #f5c563; box-shadow: 0 0 12px rgba(245,197,99,0.85); }
 
     #joystick-zone {
-      position: fixed; left: 16px; bottom: 16px; width: 118px; height: 118px; border-radius: 9999px;
+      position: fixed; left: 16px; bottom: 16px; width: 142px; height: 142px; border-radius: 9999px;
       background: radial-gradient(circle, rgba(28,22,26,0.48) 0%, rgba(8,6,9,0.72) 100%);
       border: 1.5px solid rgba(214,178,114,0.45);
       box-shadow: inset 0 0 20px rgba(0,0,0,0.7);
       z-index: 16; touch-action: none; display: flex; align-items: center; justify-content: center;
     }
     #joystick-knob {
-      width: 44px; height: 44px; border-radius: 9999px;
+      width: 52px; height: 52px; border-radius: 9999px;
       background: radial-gradient(circle at 35% 35%, rgba(245,204,116,0.9), rgba(145,98,38,0.85));
       border: 2px solid rgba(255,232,178,0.85); pointer-events: none;
     }
@@ -117,13 +117,74 @@
     }
     .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .thin-scroll::-webkit-scrollbar-thumb { background: rgba(196,158,94,0.45); border-radius: 4px; }
-  </style>
+
+    /* 离线/手机浏览器兜底：确保 hidden 生效，避免 HUD 在主界面前泄漏 */
+    .hidden { display: none !important; }
+    #main-menu {
+      position: fixed; inset: 0; z-index: 10000; display: flex;
+      align-items: center; justify-content: center; padding: 22px;
+      color: #f8ead0; text-align: center; overflow: auto;
+      background:
+        radial-gradient(ellipse at 50% 38%, rgba(118,22,30,.38), transparent 52%),
+        linear-gradient(180deg, rgba(4,3,8,.94), rgba(12,5,9,.97) 58%, #030205);
+    }
+    #main-menu .menu-card {
+      width: min(100%, 620px); padding: clamp(22px,5vw,42px);
+      border: 1px solid rgba(226,184,105,.55); border-radius: 24px;
+      background: linear-gradient(145deg, rgba(28,17,22,.94), rgba(7,7,12,.96));
+      box-shadow: 0 0 55px rgba(150,20,32,.2), inset 0 0 35px rgba(255,190,90,.035);
+    }
+    #main-menu .menu-kicker { color:#e7b75f; font-size:11px; letter-spacing:.42em; margin-bottom:15px; }
+    #main-menu h1 { margin:0; font-size:clamp(32px,8vw,58px); line-height:1.2; font-weight:900; letter-spacing:.12em; color:#fff4df; text-shadow:0 0 22px rgba(210,35,48,.85); }
+    #main-menu .menu-sub { color:#c7b8aa; font-size:13px; line-height:1.9; margin:17px auto 25px; max-width:460px; }
+    #main-menu .menu-start {
+      width:min(100%,330px); border:1px solid #f5d28b; border-radius:999px;
+      padding:15px 24px; color:#fff7e8; font-size:17px; font-weight:900; letter-spacing:.3em;
+      background:linear-gradient(100deg,#64151d,#bd2934,#64151d);
+      box-shadow:0 0 28px rgba(204,36,48,.38); cursor:pointer;
+    }
+    #main-menu .menu-start:active { transform:scale(.97); }
+    #main-menu .menu-note { color:#8d817c; font-size:10px; margin-top:19px; line-height:1.7; }
+    #main-menu .menu-features { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 24px; }
+    #main-menu .menu-features span { border:1px solid rgba(220,177,102,.25); background:rgba(255,255,255,.035); border-radius:99px; padding:7px 11px; color:#d9c5a1; font-size:11px; }
+
+  #look-zone{background:none;border:0}.panel-glass{border-color:#87634a;background:linear-gradient(145deg,#1d1014e8,#08070be8)}.act-btn{box-shadow:0 0 12px #680e25,inset 0 0 12px #17050b;border-color:#a77b55!important}#vignette{background:radial-gradient(ellipse,transparent 45%,#08030ac9 100%)}#main-menu{background:radial-gradient(ellipse at center,#45101c,#08070e 70%)}
+    /* Dark bronze mobile HUD, with high-contrast labels and safe touch targets. */
+    #look-zone {background:transparent;border:0}
+    .panel-glass {background:linear-gradient(155deg,rgba(18,13,16,.94),rgba(6,5,8,.83));border-color:#826241;box-shadow:0 3px 15px #0009,inset 0 0 0 2px #271c16}
+    #hud .panel-glass {border-radius:7px}
+    #action-pad {gap:7px!important}
+    #action-pad .act-btn {position:relative;border:1px solid #9b7447!important;box-shadow:inset 0 0 0 3px #17101a,0 3px 12px #000b;text-shadow:0 2px 3px #000;background:radial-gradient(circle at 45% 35%,var(--skill-hue,#49211c),#0c080e 80%)!important;letter-spacing:.02em}
+    #action-pad .act-btn::before {content:attr(data-glyph);font-size:19px;line-height:1;color:var(--glyph-color,#f0c88a);text-shadow:0 0 10px currentColor}
+    #action-pad .act-btn span:first-child {font-size:10px}
+    #action-pad .act-btn span:last-child {font-size:9px}
+    #btn-counter {--skill-hue:#23382c;--glyph-color:#b6e9b1} #btn-dodge{--skill-hue:#173648;--glyph-color:#a7dfff} #btn-skill{--skill-hue:#3e185e;--glyph-color:#c89aff} #btn-kill{--skill-hue:#650e20;--glyph-color:#ff766d} #btn-realm{--skill-hue:#791025;--glyph-color:#ffbb86}
+    #vignette {background:radial-gradient(ellipse at center,transparent 50%,rgba(3,1,7,.72) 100%)}
+    #grain {opacity:.025}
+    #main-menu .menu-card {border-radius:12px;background:linear-gradient(135deg,#20141b,#09080c);border-color:#987244}
+    @media(max-height:480px) {#action-pad .act-btn{width:54px!important;height:54px!important} #hud>div:nth-child(1){max-width:29vw} #hud>div:nth-child(3){gap:3px!important} #hud>div:nth-child(3) button{padding-left:5px!important;padding-right:5px!important;font-size:10px!important} #joystick-zone{width:124px;height:124px}}
+  #main-menu .story-heading{color:#e7b75f;letter-spacing:.08em} #main-menu .menu-card{max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box} @media(max-height:480px){#main-menu{padding:10px}#main-menu .menu-card{padding:12px 20px}#main-menu h1{font-size:26px}#main-menu .menu-kicker{margin-bottom:4px}#main-menu .menu-sub{font-size:12px;line-height:1.55;margin:8px auto}#main-menu .menu-features{display:none}#main-menu .menu-start{padding:8px 24px}#main-menu .menu-note{margin-top:6px}}
+</style>
 </head>
 <body>
+
+  <div id="main-menu">
+    <div class="menu-card">
+      <div class="menu-kicker">TEN REALMS · SEVEN EVIL GODS</div>
+      <h1>驭鬼录<br>阴阳界</h1>
+      <div class="menu-sub"><strong class="story-heading">序章 · 百鬼复苏</strong><br>阴阳失衡，百鬼复苏。黑夜不再属于活人，诡异开始侵蚀人间。<br>你是一名能够与诡异缔结契约的驭鬼者。每一次借用鬼的力量，都意味着离失控更近一步。<br>十方世界之中，七尊邪神正在苏醒。唯有驾驭百鬼、镇压鬼域、击败七大邪神，才能终结这场浩劫。<br><strong class="story-heading">究竟是人驾驭鬼，还是鬼驾驭人？</strong></div>
+      <div class="menu-features">
+        <span>暗夜美术 V2</span><span>十界探索</span><span>S级副本</span><span>鬼域压制</span><span>防御反击</span><span>七大邪神</span><span>暂停存档</span>
+      </div>
+      <button id="main-menu-start" class="menu-start" type="button" onclick="if(window.__startYuguiluGame){window.__startYuguiluGame()}else{alert('游戏脚本尚未加载完成，请用 Chrome 浏览器重新打开此文件')}">开始游戏</button>
+      <div class="menu-note">建议横屏游玩 · 首次进入可能需要等待场景载入<br>游戏进度可在游戏内「暂停/存档」保存到本机</div>
+    </div>
+  </div>
+
   <canvas id="game-canvas"></canvas>
 
   <div id="look-zone" class="hidden">
-    <div class="absolute bottom-2 right-3 text-[10px] text-amber-200/45 pointer-events-none tracking-wider">上半屏滑动转视角 ↻</div>
+    <div class="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] text-amber-200/45 pointer-events-none tracking-wider whitespace-nowrap">滑动空白区域转视角 ↻</div>
   </div>
 
   <div id="portrait-warn">
@@ -163,7 +224,7 @@
           <span id="time-badge" class="text-amber-200 font-bold">☀ 白天 45s</span>
         </div>
         <div class="flex justify-between text-[10px]">
-          <span id="identity-badge" class="text-stone-300">凡人</span>
+          <span id="master-status" style="color:#ffb1a6;font-size:9px"></span><span id="identity-badge" class="text-stone-300">凡人</span>
           <span id="lv-badge" class="text-sky-300 font-bold">Lv.1</span>
         </div>
         <div class="flex justify-between text-[10px] mt-1">
@@ -189,13 +250,17 @@
         </div>
       </div>
 
+      <div class="panel-glass rounded-xl px-2.5 py-1.5 border border-emerald-500/50 text-[11px] font-bold text-emerald-200">
+        <span>重生机会：</span><span id="life-count" class="text-yellow-300">♥ ♥ ♥（3/3）</span>
+      </div>
+
       <!-- 御鬼局封锁进度 -->
       <div class="panel-glass rounded-xl px-2.5 py-1.5 border border-sky-500/45">
         <div class="flex justify-between text-[10px]">
           <span class="text-sky-300 font-bold">【御鬼局封锁】</span>
-          <span id="bureau-progress" class="text-amber-300 font-bold">0 / 6 件</span>
+          <span id="bureau-progress" class="text-amber-300 font-bold">0 / 10 件</span>
         </div>
-        <div class="text-[9px] text-stone-300 mt-0.5" id="bureau-tip">处理灵异事件后回御鬼局归档获胜</div>
+        <div class="text-[9px] text-stone-300 mt-0.5" id="bureau-tip">探索十处不同地图，处理十件灵异事件后回御鬼局归档</div>
       </div>
 
       <!-- 当前鬼血条卡片 -->
@@ -212,17 +277,18 @@
       </div>
     </div>
 
-    <div class="absolute top-2.5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 max-w-[44vw]">
+    <div id="message-area" class="absolute left-1/2 -translate-x-1/2 flex flex-col items-center gap-1" style="top: max(48px, 12vh); width: 44vw; z-index: 25; pointer-events:none;">
       <div id="ghost-world-warn" class="hidden px-3 py-1 rounded-full bg-red-950/95 border border-red-400 text-[11px] font-bold text-red-200 animate-pulse">
         ⚠ 实力不足强入鬼界！<span id="death-countdown">5</span>s 后抹杀！
       </div>
-      <div id="toast-msg" class="px-3.5 py-1 rounded-full panel-glass text-[11px] text-amber-200 text-center whitespace-nowrap max-w-[44vw] truncate">
+      <div id="toast-msg" class="px-3.5 py-1 rounded-full panel-glass text-[11px] text-amber-200 text-center whitespace-normal break-words max-w-full">
         前往光柱触发事件 · 契约/击杀后回蓝色「御鬼局」归档封锁获胜！
       </div>
     </div>
 
     <!-- 右上工具栏（含第一/三人称切换） -->
     <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5 pointer-events-auto z-30">
+      <button id="btn-pause" class="panel-glass rounded-xl px-2.5 h-8 text-[11px] font-bold text-red-200">暂停/存档</button>
       <button id="btn-cam" class="panel-glass rounded-xl px-2.5 h-8 text-[11px] font-bold text-emerald-300 hover:border-emerald-400">第一人称</button>
       <button id="btn-fullscreen" class="panel-glass rounded-xl px-2.5 h-8 text-[11px] font-bold text-stone-200 hover:border-amber-400">全屏</button>
       <button id="btn-panel" class="panel-glass rounded-xl px-2.5 h-8 text-[11px] font-bold text-amber-200 hover:border-amber-400">
@@ -230,7 +296,7 @@
       </button>
       <button id="btn-map" class="panel-glass rounded-xl px-2.5 h-8 text-[11px] font-bold text-amber-300 hover:border-amber-400">地图</button>
       <button id="btn-coop" class="panel-glass rounded-xl px-2.5 h-8 text-[11px] font-bold text-cyan-300 hover:border-cyan-400">联机</button>
-      <button id="btn-dex" class="panel-glass rounded-xl px-2.5 h-8 text-[11px] font-bold text-sky-200 hover:border-sky-400">鬼录</button>
+      <button id="btn-god-powers" class="panel-glass rounded-xl px-2 h-8 text-[11px] text-red-200">邪神力</button><button id="btn-dex" class="panel-glass rounded-xl px-2.5 h-8 text-[11px] font-bold text-sky-200 hover:border-sky-400">鬼录</button>
       <button id="btn-mute" class="panel-glass rounded-xl w-8 h-8 flex items-center justify-center text-xs"><span id="mute-label">🔊</span></button>
     </div>
 
@@ -255,13 +321,31 @@
     <div id="joystick-zone" class="pointer-events-auto"><div id="joystick-knob"></div></div>
 
     <div id="action-pad" class="absolute right-3 bottom-3 grid grid-cols-3 gap-2.5 pointer-events-auto z-20" style="touch-action:none;">
+      <button id="btn-counter" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-emerald-950/90 border-2 border-emerald-400/85 text-emerald-100 shadow-lg"><span>防御反击</span><span class="text-[10px] opacity-80">R</span></button>
       <button id="btn-dodge" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-cyan-950/85 border-2 border-cyan-400/75 text-cyan-100 shadow-lg"><span>闪避</span><span class="text-[10px] opacity-80">Space</span></button>
       <button id="btn-talk" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-amber-950/85 border-2 border-amber-400/75 text-amber-100 shadow-lg"><span>对话</span><span class="text-[10px] opacity-80">T</span></button>
       <button id="btn-lock" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-emerald-950/85 border-2 border-emerald-400/75 text-emerald-100 shadow-lg"><span>锁定</span><span id="lock-state" class="text-[10px] opacity-90">关</span></button>
       <button id="btn-skill" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-purple-950/90 border-2 border-purple-400/85 text-purple-100 shadow-lg"><span>鬼技</span><span id="skill-cd-label" class="text-[10px] opacity-90">Q</span></button>
+      <button id="btn-skill-switch" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-indigo-950/90 border-2 border-indigo-400/85 text-indigo-100 shadow-lg"><span>切换鬼技</span><span id="skill-slot-label" class="text-[10px] opacity-90">1/2</span></button>
       <button id="btn-kill" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-red-950/90 border-2 border-red-500/85 text-red-100 shadow-lg"><span>鬼击</span><span id="atk-cd-label" class="text-[10px] opacity-90">F</span></button>
-      <button id="btn-interact" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-amber-600/90 border-2 border-yellow-300/90 text-black shadow-lg"><span>契约</span><span class="text-[10px] font-bold">E</span></button>
+      <button id="btn-realm" class="act-btn w-16 h-16 text-xs bg-red-950 border-2 border-red-400 text-red-100">鬼域<span id="realm-cd">开启</span></button><button id="btn-interact" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-amber-600/90 border-2 border-yellow-300/90 text-black shadow-lg"><span>契约</span><span class="text-[10px] font-bold">E</span></button>
     </div>
+  </div>
+
+  <div id="test-pause-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm pointer-events-auto">
+    <div class="panel-glass w-full max-w-md rounded-2xl border border-amber-400/60 p-5 text-center">
+      <h2 class="text-2xl font-black text-amber-200 mb-2">暂停菜单 · 测试版</h2>
+      <p id="test-save-status" class="text-xs text-stone-300 mb-4">游戏已暂停。存档保存在当前设备浏览器。</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="test-save" class="rounded-xl bg-emerald-800 p-3 font-bold">保存进度</button>
+        <button id="test-load" class="rounded-xl bg-sky-800 p-3 font-bold">读取存档</button>
+        <button id="test-resume" class="rounded-xl bg-amber-700 p-3 font-bold col-span-2">继续游戏</button>
+      </div>
+      <p class="text-[10px] text-stone-400 mt-3">注意：本地存档只保存在这台设备；跨设备/多人共享存档暂不包含。</p>
+    </div>
+  </div>
+  <div id="boss-intro" class="hidden fixed inset-0 z-[70] pointer-events-none flex items-center justify-center bg-black/75">
+    <div class="text-center px-6"><div id="boss-intro-rank" class="text-amber-300 text-sm tracking-[.5em]">S级副本</div><div id="boss-intro-name" class="text-4xl sm:text-6xl font-black text-red-100 mt-3 drop-shadow-[0_0_25px_rgba(255,0,0,.9)]"></div><div id="boss-intro-sub" class="text-amber-200 mt-4 tracking-widest">媒介共鸣 · 规则降临</div></div>
   </div>
 
   <!-- 封面 -->
@@ -335,12 +419,12 @@
   <div id="dex-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/82 backdrop-blur-sm">
     <div class="panel-glass rounded-2xl max-w-2xl w-full p-5 border border-sky-500/40 max-h-[86vh] flex flex-col">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="text-lg font-bold text-sky-200">百鬼录（100 个独立诡异 · 10 大世界 · 10 个 SSS 级）</h3>
+        <h3 class="text-lg font-bold text-sky-200">百鬼录（100 个诡异 + 7 邪神 · 技能详情）</h3>
         <button id="btn-close-dex" class="text-stone-400 hover:text-white text-2xl leading-none">&times;</button>
       </div>
       <div class="flex flex-wrap gap-1.5 mb-2 text-[11px]">
         <button data-dflt="all" class="dex-flt px-2.5 py-1 rounded bg-sky-700 text-white font-bold">全部 (100)</button>
-        <button data-dflt="SSS" class="dex-flt px-2.5 py-1 rounded bg-stone-800 text-yellow-300 border border-yellow-500/40 font-bold">SSS 级 (10)</button>
+        <button data-dflt="SSS" class="dex-flt px-2.5 py-1 rounded bg-stone-800 text-yellow-300 border border-yellow-500/40 font-bold">SSS 级 (17)</button>
         <button data-dflt="world" class="dex-flt px-2.5 py-1 rounded bg-stone-800 text-amber-200 border border-amber-500/40">当前世界</button>
         <button data-dflt="contracted" class="dex-flt px-2.5 py-1 rounded bg-stone-800 text-emerald-300 border border-emerald-500/40">已契约</button>
       </div>
@@ -563,6 +647,19 @@
         });
         return evs;
       })();
+      const SEVEN_EVIL_GODS = [
+        ['太初邪神','混沌之源'],['蚀月邪神','吞月黑潮'],['血狱邪神','血海倒灌'],['无相邪神','万面替身'],['寂灭邪神','寂灭钟鸣'],['天灾邪神','天罚裂空'],['终焉邪神','世界归零']
+      ].map((v,i)=>({id:`evil_god_${i+1}`,x:[-24,-16,-8,0,8,16,24][i],z:-34-(i%2)*5,zone:'无间·终焉界',rank:'SSS',name:v[0],color:0xffd700,skill:v[1],line:`“凡人，你将面对${v[0]}的五重规则。”`,isEvilGod:true,skillSet:[{name:v[1]+'·一式',kind:'projectile'},{name:v[1]+'·二式',kind:'charge'},{name:v[1]+'·三式',kind:'control'},{name:v[1]+'·四式',kind:'domain'},{name:v[1]+'·终式',kind:'ultimate'}]}));
+      // Seven gods are gated by map completion; remaining maps offer any undefeated god.
+      function pendingGods(){return SEVEN_EVIL_GODS.filter(e=>!state.evilGodDefeated.includes(e.id));}
+      function mapCleared(){return getWorldEvents(state.world).filter(e=>!e.isEvilGod).every(e=>state.resolvedEvents.includes(e.id));}
+      function challengeReady(){return !state.trialWorlds.includes(state.world)&&mapCleared()&&pendingGods().length>0&&!activeGhostEntities.some(e=>e.ev.isEvilGod);}
+      function challengeTalk(){if(!challengeReady()||Math.hypot(state.playerPos.x,state.playerPos.z-5)>5)return false;openDialog('邪神试炼','封印光柱','选择一尊尚未击败的邪神，或暂时离开。', [...pendingGods().map(e=>({label:e.name+' · '+e.skill,action:()=>{createGhostEntity({...e,x:0,z:-5});rebuildEventMarkers();}})),{label:'暂不挑战',action:()=>{}}]);return true;}
+      const godPowers=['混沌强化：鬼击伤害+20%','蚀月黑潮：鬼击恢复理智3点','血狱吸魂：鬼击恢复伤害的20%','无相护体：命中后短暂硬化','寂灭钟鸣：额外僵直0.25秒','天灾裂空：鬼击范围+3米','终焉归零：鬼击额外伤害15%'];
+      function hasGod(i){return state.evilGodDefeated.includes('evil_god_'+(i+1));}
+      function showGodPowers(){if(!state.running||state.paused||state.gameOver)return;openDialog('邪神力量','已继承的力量',godPowers.filter((_,i)=>hasGod(i)).join('；')||'击败邪神后自动继承其被动力量，不占契约槽。',[{label:'返回',action:()=>{}}]);}
+      function possession(g){const n=g.name; if(/纸/.test(n))return 0;if(/新娘|绣|丝|蛛/.test(n))return 1;if(/将军|刀|屠|衙/.test(n))return 2;if(/冰|霜|冻/.test(n))return 3;if(/帝|饿|血|吞/.test(n))return 4;return [...n].reduce((a,c)=>a+c.codePointAt(0),0)%6;}
+      const possessionNames=['纸灵扑袭','缠魂鬼丝','附体鬼刃','寒魄鬼爪','噬魂魔掌','阴骨重拳'];
       function getWorldEvents(wid) {
         if (wid === 'human') return HUMAN_EVENTS;
         if (wid === 'ghost') return GHOST_EVENTS;
@@ -575,7 +672,11 @@
         { id: 'ev3', x: -26, z: -8, zone: '回春药堂后巷', rank: 'D', name: '无面更夫', color: 0x10b981, skill: '全身硬化', line: '“三更灯灭，生人回避…”' },
         { id: 'ev4', x: 26, z: -12, zone: '鬼市茶楼', rank: 'C', name: '青衣戏鬼', color: 0xf43f5e, skill: '阴血治疗', line: '“台下无人看戏，你既来了，便留下来听一曲！”' },
         { id: 'ev5', x: 0, z: -28, zone: '古宅正堂', rank: 'B', name: '血衣新娘', color: 0xe11d48, skill: '黑丝线束缚', maxUses: 3, line: '“红线牵魂，盖头掀开便是你理智崩断之时！”' },
-        { id: 'ev6', x: -34, z: -28, zone: '荒坟枯林', rank: 'A', name: '无目棺主', color: 0xa855f7, skill: '阴棺镇压', line: '“凡人也敢惊扰古棺？”' }
+        { id: 'ev6', x: -34, z: -28, zone: '荒坟枯林', rank: 'A', name: '无目棺主', color: 0xa855f7, skill: '阴棺镇压', line: '“凡人也敢惊扰古棺？”' },
+        { id: 'ev7', x: 34, z: 8, zone: '旧车站月台', rank: 'B', name: '末班车检票鬼', color: 0x60a5fa, skill: '幽票封喉', line: '“末班车已经到站，活人请补一张阴票。”' },
+        { id: 'ev8', x: -38, z: 10, zone: '废弃医院', rank: 'A', name: '白床巡夜者', color: 0x34d399, skill: '无声查房', line: '“你的病历上写着……阳寿已尽。”' },
+        { id: 'ev9', x: 36, z: -28, zone: '地下防空洞', rank: 'S', name: '回声守洞人', color: 0xa78bfa, skill: '回声葬音', line: '“听见第三次回声的人，不能再离开。”' },
+        { id: 'ev10', x: 0, z: 42, zone: '跨界旧码头', rank: 'SS', name: '渡界摆渡王', color: 0xffd700, skill: '十界渡魂', line: '“十界的门都已打开，你准备好了吗？”' }
       ];
 
       const GHOST_EVENTS = [
@@ -585,13 +686,18 @@
         { id: 'gv4', x: 0, z: -34, zone: '鬼界·深渊殿', rank: 'SSS', name: '深渊鬼帝·寂灭', color: 0xffd700, skill: '吞噬诡异', line: '“若你能胜我，阴阳两界由你主宰！”' }
       ];
 
+      const BUREAU_MAP_MISSIONS = WORLDS.map((w, i) => {
+        const ev = getWorldEvents(w.id)[0] || HUMAN_EVENTS[i % HUMAN_EVENTS.length];
+        return ev;
+      });
+
       const PORTAL_POS = { x: 0, z: 34 };
       const EVIL_GOD_POS = { x: 0, z: -6.2 };
       const BUREAU_POS = { x: 14, z: -10 }; // 御鬼局总部
 
       // 可对话 NPC
       const NPCS = [
-        { id: 'npc_bureau', name: '御鬼局·陆执事', role: '局内归档官', x: 14, z: -6.2, color: 0x38bdf8, text: '“这里是御鬼局！每处理完一起灵异事件就回来找我归档封锁。集齐 6 件人间档案，即可彻底阻断诡异入侵！”' },
+        { id: 'npc_bureau', name: '御鬼局·陆执事', role: '局内归档官', x: 14, z: -6.2, color: 0x38bdf8, text: '“这里是御鬼局！每处理完一起灵异事件就回来找我归档封锁。集齐 10 处地图档案，即可彻底阻断诡异入侵！”' },
         { id: 'npc_shop', name: '福寿纸扎铺·陈伯', role: '街道掌柜', x: -12, z: 10.5, color: 0xf59e0b, text: '“前头街角闹鬼了…老朽这有安魂香，拿去压制鬼复苏吧。”' },
         { id: 'npc_med', name: '回春药堂·林医女', role: '郎中', x: -12, z: -10.5, color: 0x34d399, text: '“脸色如此苍白，可是被鬼突脸吓着了？我替你调理魂魄与理智。”' },
         { id: 'npc_garden', name: '枯荷花园·守园老道', role: '隐士', x: 14, z: 11.5, color: 0xa78bfa, text: '“开局你已自带 E 级鬼灵，最多同时契约 7 只鬼，随时可在底部点击「解契」更换更强的鬼！”' }
@@ -674,13 +780,13 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = 1.0; renderer.outputEncoding = THREE.sRGBEncoding;
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x090b10);
       scene.fog = new THREE.FogExp2(0x090b10, 0.028);
 
-      const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 150);
+      const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.18, 150);
       camera.rotation.order = 'YXZ';
       scene.add(camera);
 
@@ -693,6 +799,8 @@
       sunMoonLight.castShadow = true;
       sunMoonLight.shadow.mapSize.width = 1024;
       sunMoonLight.shadow.mapSize.height = 1024;
+      sunMoonLight.shadow.bias = -0.0003;
+      sunMoonLight.shadow.normalBias = 0.035;
       sunMoonLight.shadow.camera.near = 2;
       sunMoonLight.shadow.camera.far = 120;
       sunMoonLight.shadow.camera.left = -48;
@@ -735,43 +843,36 @@
         return new THREE.CanvasTexture(c);
       }
 
-      function makeFloorTex(baseHex = '#1c1e24') {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
-        ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 4;
-        for (let i = 0; i <= 256; i += 64) {
-          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
-        }
-        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(22, 22);
-        return t;
-      }
+      const floorMaps=new Map();
+      function textureFrom(c,repeat=1,srgb=true){const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.encoding=srgb?THREE.sRGBEncoding:THREE.LinearEncoding;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}
+      function canvasArt(n=512){const c=document.createElement('canvas');c.width=c.height=n;return c;}
+      function stonePair(baseHex){if(floorMaps.has(baseHex))return floorMaps.get(baseHex);const c=canvasArt(),h=canvasArt(),x=c.getContext('2d'),b=h.getContext('2d'),base=new THREE.Color(baseHex);x.fillStyle='#101017';x.fillRect(0,0,512,512);b.fillStyle='#282828';b.fillRect(0,0,512,512);
+        for(let row=0;row<8;row++){for(let col=-1;col<4;col++){const X=col*128+(row%2)*64,Y=row*64,v=48+Math.random()*24;let r=Math.round(v+base.r*50),g=Math.round(v+base.g*50),bl=Math.round(v+base.b*50);const grad=x.createLinearGradient(X,Y,X+100,Y+62);grad.addColorStop(0,`rgb(${r+14},${g+13},${bl+13})`);grad.addColorStop(.55,`rgb(${r},${g},${bl})`);grad.addColorStop(1,`rgb(${r-12},${g-12},${bl-10})`);x.fillStyle=grad;x.fillRect(X+2,Y+2,124,60);b.fillStyle='#a5a5a5';b.fillRect(X+3,Y+3,122,58);x.strokeStyle='#a2a1a11c';x.strokeRect(X+3,Y+3,122,58);
+          for(let j=0;j<8;j++){x.strokeStyle='rgba(12,10,15,.14)';x.beginPath();let a=X+8+Math.random()*112,bb=Y+8+Math.random()*48;x.moveTo(a,bb);x.lineTo(a+Math.random()*14-7,bb+Math.random()*8);x.stroke();}}}
+        for(let i=0;i<24000;i++){const xx=Math.random()*512,yy=Math.random()*512,v=Math.random()*255|0;if((xx+(Math.floor(yy/64)%2)*64)%128>4&&yy%64>4){x.fillStyle=`rgba(${v},${v},${v},.10)`;x.fillRect(xx,yy,1.5,1.5);b.fillStyle=`rgba(${v},${v},${v},.06)`;b.fillRect(xx,yy,2,2);}}
+        const pair={map:textureFrom(c,22),bump:textureFrom(h,22,false)};floorMaps.set(baseHex,pair);return pair;}
+      function makeFloorTex(baseHex='#1c1e24'){return stonePair(baseHex).map;}
+      function makeBumpTex(){return stonePair('#1c1e24').bump;}
+      function surfaceTex(kind){const c=canvasArt(256),x=c.getContext('2d');x.fillStyle=kind==='wood'?'#795849':kind==='skin'?'#bca49b':kind==='tile'?'#8c9298':'#77717a';x.fillRect(0,0,256,256);
+        for(let i=0;i<2200;i++){const v=Math.random()*255|0;x.fillStyle=`rgba(${v},${v},${v},${kind==='skin'?.07:.14})`;let xx=Math.random()*256,yy=Math.random()*256;x.fillRect(xx,yy,kind==='wood'?1+Math.random()*2:2,kind==='wood'?12+Math.random()*50:2);}
+        if(kind==='cloth'){x.strokeStyle='#15101d35';for(let i=0;i<256;i+=4){x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.stroke();}x.strokeStyle='#e6c6a121';for(let i=0;i<256;i+=5){x.beginPath();x.moveTo(0,i);x.lineTo(256,i);x.stroke();}}
+        if(kind==='wood'){for(let i=0;i<15;i++){x.strokeStyle='#29170e44';x.beginPath();let a=Math.random()*256;x.moveTo(a,0);x.bezierCurveTo(a+13,78,a-10,188,a,256);x.stroke();}}
+        return textureFrom(c,1);}
+      const woodTexture=surfaceTex('wood'), clothTexture=surfaceTex('cloth'), skinTexture=surfaceTex('skin'), tileTexture=surfaceTex('tile');
+      // A compact, procedural environment reflection texture: soft moon and warm windows.
+      const envCanvas=document.createElement('canvas');envCanvas.width=512;envCanvas.height=256;const ex=envCanvas.getContext('2d');const eg=ex.createLinearGradient(0,0,0,256);eg.addColorStop(0,'#1d2b45');eg.addColorStop(.45,'#283447');eg.addColorStop(.56,'#25202a');eg.addColorStop(1,'#0b090e');ex.fillStyle=eg;ex.fillRect(0,0,512,256);for(const [x,y,r,col] of [[110,65,55,'#a0c7ff'],[335,128,29,'#ff4b20'],[430,130,18,'#f5ae67']]){const gr=ex.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'#0000');ex.fillStyle=gr;ex.fillRect(x-r,y-r,r*2,r*2);}const envTex=new THREE.CanvasTexture(envCanvas);envTex.mapping=THREE.EquirectangularReflectionMapping;envTex.encoding=THREE.sRGBEncoding;
+      try{const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(envTex).texture;pm.dispose();}catch(e){console.warn('reflection fallback',e);}
 
-      function makeBumpTex() {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#808080'; ctx.fillRect(0,0,256,256);
-        for (let i=0;i<1600;i++) {
-          const v = 90 + Math.random()*80;
-          ctx.fillStyle = `rgb(${v},${v},${v})`;
-          ctx.fillRect(Math.random()*256, Math.random()*256, 3, 3);
-        }
-        ctx.strokeStyle = '#303030'; ctx.lineWidth = 4;
-        for (let i=0;i<=256;i+=64){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,256); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(256,i); ctx.stroke(); }
-        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(22,22);
-        return t;
-      }
-      const floorMat = new THREE.MeshStandardMaterial({ map: makeFloorTex('#1c1e24'), bumpMap: makeBumpTex(), bumpScale: 0.14, roughness: 0.86, metalness: 0.08 });
+      const floorMat = new THREE.MeshStandardMaterial({ map: makeFloorTex('#1c1e24'), bumpMap: makeBumpTex(), bumpScale: 0.018, roughness: 0.74, metalness: 0.12, envMapIntensity:.6 });
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), floorMat);
       floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
       // 十字青石主街道
-      const roadMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.85 });
-      const roadNS = new THREE.Mesh(new THREE.PlaneGeometry(8, 86), roadMat);
-      roadNS.rotation.x = -Math.PI / 2; roadNS.position.y = 0.03; scene.add(roadNS);
-      const roadEW = new THREE.Mesh(new THREE.PlaneGeometry(86, 8), roadMat);
-      roadEW.rotation.x = -Math.PI / 2; roadEW.position.y = 0.03; scene.add(roadEW);
+      // Single continuous ground surface: no overlapping road planes.
+      // Keep road material references for the existing weather controller.
+      const roadNS = {material: floorMat};
+      const roadEW = {material: floorMat};
+      floorMat.roughness = 0.78;
 
       // 路灯
       for (let i = -32; i <= 32; i += 16) {
@@ -787,11 +888,34 @@
       const obstacles = [];
       const roofMat = new THREE.MeshStandardMaterial({ color: 0x151216, roughness: 0.8 });
 
+
+      const artWood = new THREE.MeshStandardMaterial({color:0x5b4036,map:woodTexture,roughness:.84});
+      const artGold = new THREE.MeshStandardMaterial({color:0x997044,metalness:.45,roughness:.55});
+      const artTile = new THREE.MeshStandardMaterial({color:0x343842,map:tileTexture,roughness:.54,metalness:.12});
+      const artDark = new THREE.MeshStandardMaterial({color:0x100e15,roughness:.8});
+      const artSkin = new THREE.MeshStandardMaterial({color:0xd2b5a3,map:skinTexture,roughness:.63});
+      const artSphere = new THREE.SphereGeometry(1,16,12);
+      function artPart(parent,geo,mat,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;}
+      function oval(parent,mat,x,y,z,sx,sy,sz){return artPart(parent,artSphere,mat,x,y,z,sx,sy,sz);}
+      function beam(parent,mat,a,b,r1,r2){const v=new THREE.Vector3(...b).sub(new THREE.Vector3(...a));const m=artPart(parent,new THREE.CylinderGeometry(r2,r1,v.length(),10),mat,...a);m.position.addScaledVector(v,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return m;}
+      function robe(parent,mat,y,points){return artPart(parent,new THREE.LatheGeometry(points.map(p=>new THREE.Vector2(...p)),24),mat,0,y,0);}
+      const faceLips=new THREE.MeshStandardMaterial({color:0x715052,roughness:.7}),faceEyes=new THREE.MeshStandardMaterial({color:0xddd4ce,roughness:.45}),faceBrows=new THREE.MeshStandardMaterial({color:0x20171c,roughness:.9});
+      function faceDetails(parent,skin,y,scale,ghost){const h=new THREE.Group();h.position.y=y;h.scale.setScalar(scale);parent.add(h);
+        oval(h,skin,0,.012,.008,.143,.187,.132);oval(h,skin,0,-.081,-.008,.105,.105,.108);oval(h,skin,0,-.15,-.037,.064,.034,.075);
+        oval(h,artDark,0,.092,.04,.151,.14,.139);for(let k=0;k<7;k++){const a=(k-3)*.041;const lock=oval(h,artDark,a,.11-Math.abs(k-3)*.007,-.095,.027,.095,.035);lock.rotation.z=(k-3)*.16;}
+        oval(h,skin,0,.012,-.122,.027,.045,.03);oval(h,skin,0,-.036,-.135,.025,.022,.033);
+        for(const side of [-1,1]){oval(h,skin,side*.143,-.014,.005,.022,.040,.027);oval(h,faceBrows,side*.055,.054,-.112,.043,.008,.015);oval(h,artDark,side*.055,.023,-.116,.036,.017,.018);oval(h,faceEyes,side*.055,.024,-.130,.028,.009,.006);oval(h,new THREE.MeshBasicMaterial({color:ghost?0xff193e:0x38272c}),side*.055,.024,-.136,.012,.010,.005);oval(h,skin,side*.073,-.055,-.091,.045,.042,.04);}
+        oval(h,faceLips,0,-.092,-.103,.038,.010,.014);oval(h,artDark,0,-.093,-.116,.029,.003,.005);return h;}
+      function handModel(parent,skin,side){const h=new THREE.Group();parent.add(h);oval(h,skin,0,0,0,.065,.095,.035);for(let i=0;i<4;i++){const x=(i-1.5)*.031;beam(h,skin,[x,.055,0],[x,.13+(i===1?.025:0),-.012],.015,.011);beam(h,skin,[x,.13+(i===1?.025:0),-.012],[x,.17+(i===1?.025:0),-.04],.011,.009);}beam(h,skin,[side*.045,-.02,0],[side*.09,.035,-.025],.023,.014);return h;}
+
+      function batchDecor(root){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),groups=new Map();root.traverse(m=>{if(!m.isMesh||Array.isArray(m.material))return;let list=groups.get(m.material);if(!list)groups.set(m.material,list=[]);list.push(m);});for(const [mat,list] of groups){if(list.length<5)continue;const pos=[],norm=[],uv=[];for(const m of list){const geo=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();if(!geo.attributes.normal||!geo.attributes.uv){geo.dispose();continue;}geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld));for(const v of geo.attributes.position.array)pos.push(v);for(const v of geo.attributes.normal.array)norm.push(v);for(const v of geo.attributes.uv.array)uv.push(v);geo.dispose();m.parent.remove(m);}if(!pos.length)continue;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(norm,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const combined=new THREE.Mesh(geo,mat);combined.castShadow=true;combined.receiveShadow=true;root.add(combined);}}
       function addShop(x, z, w, d, h, wallColor, signText, signBg = '#2b1014', signFg = '#facc15', faceZ = 1) {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.88 }));
         m.position.set(x, h / 2, z); m.castShadow = true; m.receiveShadow = true; scene.add(m);
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.78, 2.0, 4), roofMat);
-        roof.rotation.y = Math.PI / 4; roof.position.set(x, h + 0.9, z); scene.add(roof);
+        const roof = new THREE.Group(); roof.position.set(x,h,z); scene.add(roof);
+        // Curved tiled gable roof, with raised eaves and ridge.
+        for(const side of [-1,1]){for(let i=0;i<9;i++){const t=i/9, u=(i+1)/9;const a=[0,1.65*(1-t)**1.5,side*t*(d/2+.65)],b=[0,1.65*(1-u)**1.5,side*u*(d/2+.65)];const panel=artPart(roof,new THREE.BoxGeometry(w+1.4,.13,Math.hypot(b[1]-a[1],b[2]-a[2])+.06),artTile,0,(a[1]+b[1])/2,(a[2]+b[2])/2);panel.rotation.x=-Math.atan2(b[1]-a[1],b[2]-a[2]);}for(let k=0;k<Math.ceil(w/.42);k++){const xx=-w/2+k*.42;for(let j=0;j<3;j++){const t=j/3,u=(j+1)/3;beam(roof,artTile,[xx,1.7*(1-t)**1.5,side*t*(d/2+.65)],[xx,1.7*(1-u)**1.5,side*u*(d/2+.65)],.085,.085);}}}
+        beam(roof,artWood,[-w/2-.7,1.78,0],[w/2+.7,1.78,0],.18,.18);
         if (signText) {
           const sign = new THREE.Mesh(
             new THREE.PlaneGeometry(3.8, 1.15),
@@ -800,6 +924,17 @@
           sign.position.set(x, h * 0.76, z + faceZ * (d / 2 + 0.08));
           scene.add(sign);
         }
+        const facade=new THREE.Group();facade.position.set(x,0,z+faceZ*(d/2+.14));facade.rotation.y=faceZ===1?0:Math.PI;scene.add(facade);
+        for(let k=-2;k<=2;k++){artPart(facade,new THREE.CylinderGeometry(.14,.19,h,12),artWood,k*w*.22,h/2,.07);}
+        for(const y of [.28,h*.64,h*.92])artPart(facade,new THREE.BoxGeometry(w,.19,.28),artWood,0,y,.08);
+        for(const side of [-1,1]){const xx=side*w*.29;artPart(facade,new THREE.BoxGeometry(w*.25,h*.38,.09),artDark,xx,h*.39,.06);for(let i=-2;i<=2;i++)artPart(facade,new THREE.BoxGeometry(.055,h*.38,.12),artWood,xx+i*w*.045,h*.39,.13);for(let i=-2;i<=2;i++)artPart(facade,new THREE.BoxGeometry(w*.25,.055,.12),artWood,xx,h*.39+i*h*.07,.13);}
+        artPart(facade,new THREE.BoxGeometry(w*.23,h*.59,.12),artWood,0,h*.30,.08);for(const side of [-1,1]){artPart(facade,new THREE.BoxGeometry(.05,h*.58,.16),artGold,side*w*.105,h*.30,.13);const l=new THREE.Group();l.position.set(side*w*.37,h*.68,.48);facade.add(l);const lm=new THREE.MeshStandardMaterial({color:0x9e111b,emissive:0x9e0803,emissiveIntensity:.8,roughness:.65});oval(l,lm,0,0,0,.34,.48,.34);for(const y of [-.44,.44])artPart(l,new THREE.CylinderGeometry(.19,.19,.09,16),artGold,0,y,0);for(let k=0;k<8;k++){const a=k*Math.PI/4;beam(l,artGold,[Math.cos(a)*.19,-.43,Math.sin(a)*.19],[Math.cos(a)*.34,0,Math.sin(a)*.34],.012,.012);beam(l,artGold,[Math.cos(a)*.34,0,Math.sin(a)*.34],[Math.cos(a)*.19,.43,Math.sin(a)*.19],.012,.012);}beam(l,artWood,[0,-.48,0],[0,-.8,0],.025,.025);}
+        // Stone plinth, lattice, decorated eaves and layered timber beam details.
+        const stone=new THREE.MeshStandardMaterial({color:0x77716b,map:tileTexture,roughness:.87});
+        artPart(facade,new THREE.BoxGeometry(w+.7,.32,.65),stone,0,.17,.25);
+        for(let k=-3;k<=3;k++){artPart(facade,new THREE.BoxGeometry(.19,.48,.45),artWood,k*w*.14,h-.25,.24);artPart(facade,new THREE.BoxGeometry(.35,.11,.48),artGold,k*w*.14,h-.47,.24);}
+        for(let side of [-1,1]){for(let k=0;k<3;k++){artPart(facade,new THREE.BoxGeometry(.36,.14,.6),stone,side*w*.22,.1+k*.14,.55+k*.15);}}
+        batchDecor(roof);batchDecor(facade);
         obstacles.push({ x, z, hw: w / 2, hd: d / 2 });
       }
 
@@ -809,6 +944,10 @@
       addShop(26, -16, 9, 7, 5.6, 0x2c2228, '鬼市茶楼', '#2d1424', '#f472b6', 1);
       addShop(0, -32, 12, 7, 6.6, 0x381c1e, '古宅正堂', '#3f0c12', '#fca5a5', 1);
 
+      // Distant temple silhouette and timber courtyard skyline, outside movement boundary.
+      const skyline=new THREE.Group();scene.add(skyline);const farStone=new THREE.MeshStandardMaterial({color:0x37303b,roughness:.95}),farRoof=new THREE.MeshStandardMaterial({color:0x20232d,roughness:.76});
+      for(const [x,z,levels] of [[-24,-68,4],[25,-70,3],[-51,-56,2],[54,-57,2]]){const g=new THREE.Group();g.position.set(x,0,z);skyline.add(g);for(let i=0;i<levels;i++){const w=8-i*1.1,yy=i*3.2;artPart(g,new THREE.BoxGeometry(w*.68,2.8,w*.68),farStone,0,yy+1.4,0);const r=artPart(g,new THREE.ConeGeometry(w*.73,1.5,4),farRoof,0,yy+3.0,0);r.rotation.y=Math.PI/4;for(const side of [-1,1])artPart(g,new THREE.BoxGeometry(w,.10,.20),artWood,0,yy+2.45,side*w*.43);}beam(g,artGold,[0,levels*3.2,0],[0,levels*3.2+1,0],.10,.025);}
+      batchDecor(skyline);
       // 御鬼局总部（醒目蓝金配色）
       addShop(BUREAU_POS.x, BUREAU_POS.z, 8.5, 6.5, 6.0, 0x1e293b, '御鬼局', '#0c4a6e', '#7dd3fc', 1);
       const bureauRing = new THREE.Mesh(
@@ -824,17 +963,19 @@
         new THREE.CircleGeometry(4.6, 28),
         new THREE.MeshStandardMaterial({ color: 0x0f292e, roughness: 0.25, metalness: 0.35 })
       );
-      gardenPond.rotation.x = -Math.PI / 2; gardenPond.position.set(18, 0.05, 16); scene.add(gardenPond);
+      gardenPond.rotation.x = -Math.PI / 2; gardenPond.position.set(18, 0.11, 16); scene.add(gardenPond);
       const gardenGrass = new THREE.Mesh(
         new THREE.PlaneGeometry(18, 18),
         new THREE.MeshStandardMaterial({ color: 0x18261a, roughness: 0.95 })
       );
-      gardenGrass.rotation.x = -Math.PI / 2; gardenGrass.position.set(18, 0.02, 16); scene.add(gardenGrass);
+      gardenGrass.rotation.x = -Math.PI / 2; gardenGrass.position.set(18, 0.065, 16); scene.add(gardenGrass);
       [[11, 10], [25, 10], [11, 22], [25, 22]].forEach(([tx, tz]) => {
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 3.8, 7), new THREE.MeshStandardMaterial({ color: 0x2b1d15 }));
-        trunk.position.set(tx, 1.9, tz); scene.add(trunk);
-        const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(1.7), new THREE.MeshStandardMaterial({ color: 0x1b3322 }));
-        foliage.position.set(tx, 4.3, tz); scene.add(foliage);
+        const tree=new THREE.Group();tree.position.set(tx,0,tz);scene.add(tree);
+        beam(tree,artWood,[0,0,0],[.13,2.3,.05],.4,.25);beam(tree,artWood,[.13,2.3,.05],[-.25,4.5,.15],.25,.09);
+        const leafMat=new THREE.MeshStandardMaterial({color:0x52232d,map:clothTexture,roughness:.97});
+        for(let k=0;k<7;k++){const a=k*2.399,r=.8+k%3*.36,tip=[Math.cos(a)*r,3.4+k%3*.55,Math.sin(a)*r];beam(tree,artWood,[.1,2.3+k%2*.5,0],tip,.12,.035);for(let j=0;j<3;j++){const la=a+j*2.1;oval(tree,leafMat,tip[0]+Math.cos(la)*.43,tip[1]+.22+j*.12,tip[2]+Math.sin(la)*.43,.66,.43,.68);}}
+        batchDecor(tree);
+
         obstacles.push({ x: tx, z: tz, hw: 0.45, hd: 0.45 });
       });
 
@@ -890,6 +1031,96 @@
       pLegR.position.set(0.14, 0.44, 0); playerAvatar.add(pLegR);
       const pOrb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf5c563 }));
       pOrb.position.set(0.45, 1.1, -0.25); playerAvatar.add(pOrb);
+      for(const m of [pTorso,pHead,pHair,pArmL,pArmR,pLegL,pLegR,pOrb]){m.material=m.material.clone();m.material.visible=false;}
+      const playerCloth=new THREE.MeshStandardMaterial({color:0x30303e,map:clothTexture,roughness:.84});
+      robe(playerAvatar,playerCloth,.25,[[.36,0],[.29,.25],[.23,.75],[.24,1.03],[.13,1.25]]);
+      robe(playerAvatar,artGold,1.03,[[.245,0],[.245,.065]]);
+      faceDetails(playerAvatar,artSkin,1.72,1,false);
+      const trimMat=new THREE.MeshStandardMaterial({color:0x876142,metalness:.25,roughness:.62});for(const side of [-1,1]){beam(playerAvatar,trimMat,[side*.17,1.48,-.15],[-side*.07,1.04,-.24],.025,.027);for(let i=0;i<3;i++)beam(playerAvatar,playerCloth,[side*.12,1.05,-.12+i*.12],[side*(.28+i*.018),.29,-.18+i*.13],.045,.035);}
+      oval(playerAvatar,trimMat,0,1.05,-.24,.066,.045,.022);
+      oval(playerAvatar,artDark,0,1.94,.035,.085,.09,.08);
+      for(const [limb,side] of [[pArmL,-1],[pArmR,1]]){oval(limb,playerCloth,0,0,0,.115,.29,.12);const hand=handModel(limb,artSkin,side);hand.position.y=-.32;hand.rotation.z=Math.PI;}
+      for(const limb of [pLegL,pLegR]){oval(limb,artDark,0,0,0,.09,.34,.09);oval(limb,artDark,0,-.31,-.055,.1,.08,.17);}
+      const castingRig=new THREE.Group();camera.add(castingRig);castingRig.visible=false;
+      const castHands=[], skinFP=new THREE.MeshStandardMaterial({color:0xc8a99e,map:skinTexture,roughness:.56,emissive:0x3d080b,emissiveIntensity:.19}), nailFP=new THREE.MeshStandardMaterial({color:0x82665f,roughness:.45}), veinFP=new THREE.MeshBasicMaterial({color:0xff2929}), sleeveFP=new THREE.MeshStandardMaterial({color:0x302530,map:clothTexture,roughness:.78});
+      const sparkGeo=new THREE.BufferGeometry(), sparkPos=new Float32Array(72*3);sparkGeo.setAttribute('position',new THREE.BufferAttribute(sparkPos,3));
+      const sparks=new THREE.Points(sparkGeo,new THREE.PointsMaterial({color:0xff2424,size:.018,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));castingRig.add(sparks);sparks.frustumCulled=false;
+      for(const side of [-1,1]){
+        const arm=new THREE.Group();castingRig.add(arm);
+        // Continuous first-person forearm, wrist and cuff.
+        robe(arm,sleeveFP,-.86,[[.145,0],[.14,.24],[.125,.48],[.105,.65],[.083,.80],[.067,.80]]);
+        oval(arm,skinFP,0,-.095,0,.061,.085,.045);
+        for(let j=0;j<3;j++)robe(arm,artGold,-.11-j*.023,[[.085,0],[.085,.009]]);
+        oval(arm,skinFP,0,-.025,0,.066,.095,.037);oval(arm,skinFP,0,.035,0,.075,.085,.035);
+        const fingers=[];
+        for(let i=0;i<5;i++){
+          const thumb=i===4, len=thumb?.083:[.105,.139,.147,.116][i], x=thumb?-side*.061:(i-1.5)*.037;
+          const root=new THREE.Group();root.position.set(x,thumb?-.015:.091-Math.abs(i-1.5)*.007,0);arm.add(root);root.rotation.z=thumb?side*.8:(1.5-i)*.13;
+          const joints=[];let parent=root;
+          for(let j=0;j<3;j++){const joint=new THREE.Group();if(j)joint.position.y=len*[.44,.33][j-1];parent.add(joint);const l=len*[.44,.33,.23][j],r=(thumb?.022:.018)*(1-j*.18);oval(joint,skinFP,0,l*.45,0,r,l*.68,r*.86);if(j===2)oval(joint,nailFP,0,l*.65,.011,r*.72,l*.45,.004);joints.push(joint);parent=joint;}
+          fingers.push(joints);
+        }
+        for(let j=0;j<5;j++){const x=(j-2)*.023;const pts=[new THREE.Vector3(x*.5,-.14,.07),new THREE.Vector3(x,-.065,.034),new THREE.Vector3(x*.65,.015,.038),new THREE.Vector3(x*1.4,.075,.025)];arm.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.0024,5,false),veinFP));}
+        for(let j=0;j<4;j++){let x=(j-1.5)*.032;const vv=[new THREE.Vector3(x*.3,-.125,.054),new THREE.Vector3(x*1.1,-.06,.041),new THREE.Vector3(x*.72,.01,.037),new THREE.Vector3(x,.065,.027)];arm.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(vv),10,.0015,4,false),veinFP));}
+        // Separate articulated upper sleeve, anchored to the player's shoulder.
+        const upper=new THREE.Mesh(new THREE.CylinderGeometry(.143,.18,1,24),sleeveFP);
+        const elbow=new THREE.Mesh(new THREE.SphereGeometry(.145,20,14),sleeveFP);
+        castingRig.add(upper,elbow);arm.userData.upper=upper;arm.userData.elbow=elbow;
+        arm.userData.fingers=fingers;castHands.push(arm);
+      }
+      // Animated black fire, attached directly to the attacking hand.
+      const fireCanvas=document.createElement('canvas');fireCanvas.width=128;fireCanvas.height=192;
+      const fc=fireCanvas.getContext('2d');
+      const fg=fc.createLinearGradient(0,180,0,8);fg.addColorStop(0,'rgba(9,3,15,0)');fg.addColorStop(.18,'#10091b');fg.addColorStop(.65,'#08050e');fg.addColorStop(1,'rgba(65,18,95,0)');
+      fc.beginPath();fc.moveTo(64,188);fc.bezierCurveTo(5,165,8,110,36,83);fc.bezierCurveTo(48,65,24,45,48,12);fc.bezierCurveTo(43,60,85,48,77,0);fc.bezierCurveTo(118,42,79,69,104,100);fc.bezierCurveTo(139,147,104,180,64,188);fc.fillStyle=fg;fc.fill();fc.strokeStyle='rgba(123,54,190,.65)';fc.lineWidth=2;fc.stroke();
+      const fireTex=new THREE.CanvasTexture(fireCanvas), blackFire=new THREE.Group();castHands[0].add(blackFire);blackFire.visible=false;
+      const flames=[];for(let j=0;j<18;j++){const m=new THREE.SpriteMaterial({map:fireTex,transparent:true,depthWrite:false,opacity:.85});const f=new THREE.Sprite(m);blackFire.add(f);flames.push(f);}
+      function updateBlackFire(now,p){blackFire.visible=castMode===7&&castTime>0; if(!blackFire.visible)return;for(let j=0;j<flames.length;j++){const f=flames[j],q=(now*.002+j*.173)%1,a=j*2.399+now*.003;const r=.048+.035*q;f.position.set(Math.cos(a)*r,-.12+q*.35,Math.sin(a)*r);f.scale.set(.09+.07*q,.16+.12*q,1);f.material.rotation=Math.sin(a)*.45;f.material.opacity=Math.min(1,Math.sin(Math.PI*q)*(.7+.3*p));}}
+      const charm=artPart(castHands[1],new THREE.PlaneGeometry(.10,.21),new THREE.MeshBasicMaterial({map:makeSignTex('镇魂','#7c2019','#ffce78'),side:THREE.DoubleSide}),0,.13,-.05);
+      const castGlow=new THREE.PointLight(0xff2030,.6,2);castingRig.add(castGlow);castGlow.position.set(0,-.25,-.6);
+      let castTime=0,castDuration=.5,castMode=0,castVariant=0;
+      function castPose(mode,variant=0){castMode=mode;castVariant=variant;castDuration=mode===3?1.18:mode===2?.85:mode===4?.34:mode===7?[.48,.55,.50,.48,.58,.44][variant]||.5:.48;castTime=castDuration;}
+      function updateCast(dt,now){
+        castingRig.visible=state.running&&!state.thirdPerson&&!state.gameOver;if(!castingRig.visible){castTime=Math.max(0,castTime-dt);return;}
+        castTime=Math.max(0,castTime-dt);const t=1-castTime/castDuration, p=castTime>0?Math.sin(Math.PI*t):0, hit=castTime>0?Math.pow(Math.sin(Math.PI*Math.min(1,t*1.3)),2):0, wind=castTime>0&&t<.27?Math.sin(t/.27*Math.PI):0;
+        const moving=Math.abs(state.joy.x)+Math.abs(state.joy.y)+Number(!!(state.keys.w||state.keys.a||state.keys.s||state.keys.d||state.keys.arrowup||state.keys.arrowdown));
+        const walk=moving>.08?Math.sin(state.bobPhase):0,walk2=moving>.08?Math.cos(state.bobPhase*2):0;
+        castHands.forEach((arm,i)=>{const side=i?1:-1;let x=side*(i?.46:.32)+walk*.012,y=i?-.53:-.37,z=-.78,rx=-.54,ry=side*.32,rz=side*.51,curl=.30;
+          y+=walk2*.012+Math.sin(now*.0028+i)*.008;z+=walk*.025*side;
+          if(castMode===1||castMode===5){if(!i){x+=.25*hit;y+=.20*hit;z-=.38*hit;rx-=.55*hit;curl-=.24*hit;}else y-=.12*p;}
+          if(castMode===7){const v=castVariant;if(!i){const poses=[[.12,.17,-.38,-.4,.30,.1],[.27,.07,-.22,.55,-.7,1.05],[.43,.16,-.16,-.15,1.7,.72],[-.04,.23,-.30,-.6,.55,.14],[.19,.11,-.40,-.30,-.45,1.12],[.21,.18,-.45,-.7,.2,1.48]];const a=poses[v]||poses[0];x+=a[0]*hit-.08*wind;y+=a[1]*p;z+=a[2]*hit+.10*wind;rx+=a[3]*p;rz+=a[4]*p;curl+=(a[5]-.30)*p;ry+=v===2?1.15*p:v===1?-.55*p:0;}else{y-=.10*p;z+=.07*p;}}
+          if(castMode===2){const v=castVariant%5;const reach=[.22,.30,.18,.26,.32][v];
+            x=side*(.36-.075*p); y+= (i?.14:.22)*p; z-=reach*hit;
+            rx-=.38*p; ry=side*(.22+.12*p); rz=side*(.32+.16*p); curl=.30+([.08,.40,.18,.55,.05][v])*p;
+            if(i){y-=.05*p;z+=.06*p;}
+          }
+          if(castMode===3){x+=side*.25*p;y+=.25*p;rz+=side*p;curl-=.18*p;}
+          if(castMode===4&&castTime>0){
+            // Rapid raise, sustained crossed forearm guard, then release.
+            const u=Math.min(1,t/.16,(1-t)/.16), g=u*u*(3-2*u);
+            x+=(-side*.24-x)*g; y+=((i?.13:.19)-y)*g;
+            z+=((i?-.83:-.98)-z)*g;
+            rx+=(-.10-rx)*g; ry+=(side*.08-ry)*g;
+            rz+=(side*1.02-rz)*g; curl+=(1.45-curl)*g;
+          }
+          if(castMode===6){y-=.28*p;rz+=side*.45*p;}
+          arm.position.set(x,y,z);arm.rotation.set(rx,ry,rz);
+          // Connect the rotating forearm to a stable shoulder below the camera.
+          const joint=new THREE.Vector3(0,-.82,0).applyQuaternion(arm.quaternion).add(arm.position);
+          const shoulder=new THREE.Vector3(side*.43,-.85,-.27);
+          const delta=joint.clone().sub(shoulder), upper=arm.userData.upper;
+          upper.position.copy(shoulder).addScaledVector(delta,.5);
+          upper.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize());
+          upper.scale.set(1,Math.max(.01,delta.length()+.12),1);
+          arm.userData.elbow.position.copy(joint);
+          arm.userData.fingers.forEach((js,k)=>js.forEach((j,n)=>{j.rotation.x=-curl*(n===0?.75:1.1)*(k===4?.7:1)+(k===1&&castMode===2?.32*p:0); }));
+        });
+        updateBlackFire(now,p);charm.visible=castTime===0||castMode===3;castGlow.color.setHex(castMode===7&&castTime>0?0x7130b8:0xff2030);castGlow.intensity=.50+1.7*p;
+        const ghost=state.contracted[state.activeGhostIdx];sparks.material.color.setHex(ghost&&castMode===7?[0xffbf75,0xff203a,0xff423d,0x89ddff,0xa658ff,0xe99555][castVariant]||0xff2424:0xff2424);
+        for(let j=0;j<72;j++){const arm=castHands[j%2],q=(now*.0012+j*.137)%1,ang=j*2.4+now*.004;const r=.055+.11*q+.11*p;sparkPos[j*3]=arm.position.x+Math.cos(ang)*r;sparkPos[j*3+1]=arm.position.y-.12+q*.39;sparkPos[j*3+2]=arm.position.z+Math.sin(ang)*r;}sparkGeo.attributes.position.needsUpdate=true;
+        if(typeof updateHandAura==='function')updateHandAura(now,p);
+      }
+
       playerAvatar.visible = false;
       scene.add(playerAvatar);
 
@@ -965,27 +1196,46 @@
         } catch (_) {}
       }
 
+      let auraTime=0, realmTime=0, realmCooldown=0;
+      function masterLevel(g){return Math.min(10,Math.floor((g?.masterXP||0)/10));}
+      function mastered(g){return masterLevel(g)>=10;}
+      function train(g,n){if(!g)return;const old=masterLevel(g);g.masterXP=Math.min(100,(g.masterXP||0)+n);if(masterLevel(g)>old)toast(`${g.name} 熟练度 Lv.${masterLevel(g)}${mastered(g)?' · 永不复苏':''}`);}
+      const realmVisual=new THREE.Group();scene.add(realmVisual);realmVisual.visible=false;
+      const redMat=new THREE.MeshBasicMaterial({color:0xff163b,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false});
+      for(let i=0;i<4;i++){const ring=new THREE.Mesh(new THREE.RingGeometry(2+i*1.4,2.08+i*1.4,64),redMat);ring.rotation.x=-Math.PI/2;ring.position.y=.08;realmVisual.add(ring);}
+      const dome=new THREE.Mesh(new THREE.SphereGeometry(7,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0xc91340,wireframe:false,side:THREE.DoubleSide,transparent:true,opacity:.055,depthWrite:false}));realmVisual.add(dome);
+      const avatar=new THREE.Group();realmVisual.add(avatar);avatar.position.set(0,0,2);const dark=new THREE.MeshStandardMaterial({color:0x21060d,emissive:0x99001a,emissiveIntensity:.45,transparent:true,opacity:.38,depthWrite:false});
+      const body=new THREE.Mesh(new THREE.ConeGeometry(2,6,12),dark);body.position.y=3;avatar.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.8,16,12),dark);head.position.y=6.3;avatar.add(head);for(let side of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.3,.5,4,10),dark);arm.position.set(side*2,4,0);arm.rotation.z=side*1.1;avatar.add(arm);}
+      for(let i=0;i<28;i++){const flower=new THREE.Group();const a=i*2.399,r=2+ i%5;flower.position.set(Math.cos(a)*r,.05,Math.sin(a)*r);for(let j=0;j<6;j++){const petal=new THREE.Mesh(new THREE.SphereGeometry(.12,6,4),redMat);petal.scale.set(1,2.5,.6);petal.position.set(Math.cos(j*Math.PI/3)*.15,.23,Math.sin(j*Math.PI/3)*.15);petal.rotation.z=Math.sin(j*Math.PI/3);flower.add(petal);}realmVisual.add(flower);}
+      const godHalo=new THREE.Mesh(new THREE.TorusGeometry(1.65,.065,8,48),new THREE.MeshBasicMaterial({color:0xff472c,transparent:true,opacity:.85,depthWrite:false}));godHalo.position.set(0,6.1,.40);avatar.add(godHalo);
+      for(let k=0;k<6;k++){const a=k*Math.PI/3;beam(avatar,dark,[Math.cos(a)*.5,4.9,Math.sin(a)*.5],[Math.cos(a)*3.3,4.3+Math.sin(a)*.5,Math.sin(a)*1.6],.3,.11);}
+      for(let k=0;k<12;k++){const a=k*Math.PI/6;const rune=artPart(realmVisual,new THREE.PlaneGeometry(.38,.63),new THREE.MeshBasicMaterial({map:makeSignTex('敕','#65101b','#ffd3a6'),transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}),Math.cos(a)*5.8,.16,Math.sin(a)*5.8);rune.rotation.x=-Math.PI/2;rune.rotation.z=a;}
+      const auraCanvas=document.createElement('canvas');auraCanvas.width=auraCanvas.height=128;const ac=auraCanvas.getContext('2d');const grad=ac.createRadialGradient(64,64,0,64,64,64);grad.addColorStop(0,'rgba(255,30,50,.85)');grad.addColorStop(.35,'rgba(130,0,20,.45)');grad.addColorStop(1,'rgba(0,0,0,0)');ac.fillStyle=grad;ac.fillRect(0,0,128,128);const auraTex=new THREE.CanvasTexture(auraCanvas);
+      const aura=new THREE.Group();scene.add(aura);for(let i=0;i<18;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:auraTex,color:i%3?0xff2540:0x180009,transparent:true,depthWrite:false}));sp.scale.set(.8,1.7,1);aura.add(sp);}
+      function domainProfile(g){const n=[...String(g.name)].reduce((a,c)=>((a*31+c.codePointAt(0))>>>0),0), rank=RANKS.indexOf(g.rank)-5;return {name:g.name+'·'+['缚魂界','蚀灵界','镇魄界','幽冥界','裂空界','无相界'][n%6],color:new THREE.Color().setHSL((n%359)/359,.85,.48),mode:n%3,radius:6+rank+(n%5)*.25,power:9+rank*4+n%7};}
+      let realmProfile=null;
+      function openRealm(){if(!state.running||state.paused||state.gameOver||realmCooldown>0)return;const g=state.contracted[state.activeGhostIdx];if(!g||RANKS.indexOf(g.rank)<5){toast('需要当前契约鬼达到S级');return;}castPose(3);realmTime=8;realmCooldown=25;train(g,5);realmProfile=domainProfile(g);redMat.color.copy(realmProfile.color);dome.material.color.copy(realmProfile.color);dark.emissive.copy(realmProfile.color);realmVisual.scale.set(realmProfile.radius/7,1,realmProfile.radius/7);toast('鬼域展开 · '+realmProfile.name+' · '+['持续侵蚀','束缚镇压','爆发灼魂'][realmProfile.mode]);spawnSkillFX(realmProfile.color.getHex(),state.playerPos,true);}
+      function updateRealm(dt,now){realmTime=Math.max(0,realmTime-dt);realmCooldown=Math.max(0,realmCooldown-dt);auraTime=Math.max(0,auraTime-dt);realmVisual.visible=realmTime>0;realmVisual.position.set(state.playerPos.x,0,state.playerPos.z);avatar.rotation.y=state.yaw;avatar.visible=state.thirdPerson;avatar.scale.setScalar(.43);avatar.position.set(Math.sin(state.yaw)*.95,.15,Math.cos(state.yaw)*.95);aura.visible=state.contracted.length>0&&state.thirdPerson;aura.position.copy(state.playerPos);aura.children.forEach((sp,i)=>{const a=now*.002+i*2.4;sp.position.set(Math.cos(a)*(.7+auraTime*.08),-1+(now*.001+i*.37)%2,Math.sin(a)*.7);sp.material.opacity=auraTime>0?.85:.35;});const g=state.contracted[state.activeGhostIdx];document.getElementById('master-status').textContent=g?`熟练 Lv.${masterLevel(g)} ${g.masterXP||0}/100${mastered(g)?' · 永不复苏':''}`:'';document.getElementById('realm-cd').textContent=realmTime>0?realmTime.toFixed(1)+'s':realmCooldown>0?Math.ceil(realmCooldown)+'s':'开启';if(realmTime>0&&g){for(const e of activeGhostEntities){if(realmProfile&&e.mesh.position.distanceTo(state.playerPos)<realmProfile.radius){e.hp=Math.max(0,e.hp-dt*realmProfile.power*(realmProfile.mode===2?1.5:1));if(realmProfile.mode===1)e.stunTimer=Math.max(e.stunTimer,.12);if(realmProfile.mode===0)state.hp=Math.min(state.maxHp,state.hp+dt*2);if(RANKS.indexOf(g.rank)>RANKS.indexOf(e.ev.rank)&&!e.ev.isEvilGod)e.stunTimer=Math.max(e.stunTimer,.15);}}}}
+      document.getElementById('btn-realm').addEventListener('click',openRealm);
+      // Animated smoke and emissive embers use texture sprites, not opaque spheres.
+      const smokeCanvas=canvasArt(128),sx=smokeCanvas.getContext('2d');for(let i=0;i<26;i++){const a=i*2.399,r=12+Math.random()*30,xx=64+Math.cos(a)*r,yy=64+Math.sin(a)*r,gg=sx.createRadialGradient(xx,yy,0,xx,yy,18+Math.random()*15);gg.addColorStop(0,'rgba(230,218,230,.13)');gg.addColorStop(1,'rgba(230,218,230,0)');sx.fillStyle=gg;sx.fillRect(0,0,128,128);}const smokeTex=new THREE.CanvasTexture(smokeCanvas);
+      const emberCanvas=canvasArt(64),ec=emberCanvas.getContext('2d'),egl=ec.createRadialGradient(32,32,0,32,32,32);egl.addColorStop(0,'#fff');egl.addColorStop(.15,'#ffffffdf');egl.addColorStop(.45,'#ffffff54');egl.addColorStop(1,'#ffffff00');ec.fillStyle=egl;ec.fillRect(0,0,64,64);const emberTex=new THREE.CanvasTexture(emberCanvas);
+      sparks.material.map=emberTex;sparks.material.size=.026;sparks.material.alphaTest=.015;sparks.material.needsUpdate=true;
+      const handSmoke=[];for(let j=0;j<12;j++){const m=new THREE.SpriteMaterial({map:smokeTex,color:j%3===0?0x10070e:0xe81c2f,transparent:true,opacity:.25,depthWrite:false,blending:j%3===0?THREE.NormalBlending:THREE.AdditiveBlending});const sp=new THREE.Sprite(m);castingRig.add(sp);handSmoke.push(sp);}
+      function updateHandAura(now,p){for(let j=0;j<handSmoke.length;j++){const sp=handSmoke[j],a=castHands[j%2],q=(now*.001+j*.173)%1,ang=j*2.399+now*.004;sp.position.set(a.position.x+Math.cos(ang)*(.055+q*.095),a.position.y-.10+q*.30,a.position.z+.03+Math.sin(ang)*.075);sp.scale.set(.12+q*.14,.15+q*.17,1);sp.material.opacity=(state.contracted.length?.25:0)*(1-q)*(.65+p);sp.material.rotation=ang*.4;}}
+      const burstMax=384,burstData=Array.from({length:burstMax},()=>({life:0,max:1,x:0,y:-100,z:0,vx:0,vy:0,vz:0,c:new THREE.Color()})),burstPos=new Float32Array(burstMax*3),burstCol=new Float32Array(burstMax*3);for(let j=0;j<burstMax;j++)burstPos[j*3+1]=-100;
+      const burstGeo=new THREE.BufferGeometry();burstGeo.setAttribute('position',new THREE.BufferAttribute(burstPos,3));burstGeo.setAttribute('color',new THREE.BufferAttribute(burstCol,3));const burstMesh=new THREE.Points(burstGeo,new THREE.PointsMaterial({map:emberTex,vertexColors:true,size:.20,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));burstMesh.frustumCulled=false;scene.add(burstMesh);let burstCursor=0;
+      function burstAt(pos,color,style=0,big=false){const count=(big?64:25)*(typeof quality==='number'?[.5,.75,1,1.25][quality]:1);for(let i=0;i<count;i++){const b=burstData[burstCursor++%burstMax],a=i*2.399+Math.random()*.4,rad=1.8+Math.random()*4;b.life=b.max=.28+Math.random()*(big?.65:.36);b.x=pos.x;b.y=Math.max(.12,Math.min(2.5,pos.y||.8));b.z=pos.z;b.vx=Math.cos(a)*rad;b.vz=Math.sin(a)*rad;b.vy=style===3?2.5+Math.random()*5:style===1?.3+Math.random()*1.7:1+Math.random()*4;b.c.setHex(color);if(i%5===0)b.c.lerp(new THREE.Color(0xffe0ab),.5);}}
+      function updateBurst(dt){for(let j=0;j<burstMax;j++){const b=burstData[j],i=j*3;if(b.life>0){b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.vy-=dt*5;const f=Math.max(0,b.life/b.max);burstPos[i]=b.x;burstPos[i+1]=b.y;burstPos[i+2]=b.z;burstCol[i]=b.c.r*f;burstCol[i+1]=b.c.g*f;burstCol[i+2]=b.c.b*f;}else{burstPos[i+1]=-100;burstCol[i]=burstCol[i+1]=burstCol[i+2]=0;}}burstGeo.attributes.position.needsUpdate=burstGeo.attributes.color.needsUpdate=true;}
       // 玩家技能特效容器（扩散法阵 + 粒子爆发）
       const fxList = [];
-      function spawnSkillFX(colorHex, pos, big = false) {
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(0.4, 0.85, 32),
-          new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
-        );
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.set(pos.x, 0.25, pos.z);
-        scene.add(ring);
-        fxList.push({ mesh: ring, life: big ? 0.75 : 0.45, maxLife: big ? 0.75 : 0.45, speed: big ? 16 : 9, isRing: true });
-
-        // 爆散鬼气光球粒子
-        const cnt = big ? 6 : 3;
-        for (let i = 0; i < cnt; i++) {
-          const ang = (i / cnt) * Math.PI * 2;
-          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 }));
-          orb.position.set(pos.x, 1.25, pos.z);
-          scene.add(orb);
-          fxList.push({ mesh: orb, life: 0.55, maxLife: 0.55, vx: Math.cos(ang) * 7.5, vz: Math.sin(ang) * 7.5, vy: 1.5 + Math.random() * 2.5, isRing: false });
-        }
+      function spawnSkillFX(colorHex,pos,big=false,style=0){
+        const mat=new THREE.MeshBasicMaterial({color:colorHex,side:THREE.DoubleSide,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending});
+        const ring=new THREE.Mesh(new THREE.RingGeometry(.72,.80,40),mat);ring.rotation.x=-Math.PI/2;ring.position.set(pos.x,.14,pos.z);scene.add(ring);const life=big?.78:.42;fxList.push({mesh:ring,life,maxLife:life,speed:big?8:3,isRing:true});burstAt(pos,colorHex,style,big);
+      }
+      function possessionImpact(pos,style){const colors=[0xffcb78,0xff183a,0xff6540,0x8be2ff,0xaf4aff,0xf4a05b],color=colors[style]||0xff2424;burstAt(pos,color,style,false);const mat=new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending});
+        // A distinct silhouette for each attachment: talismans, binding threads, blade, ice, vortex, fist.
+        for(let k=0;k<(style===2?3:style===1?4:style===3?4:1);k++){let geo;if(style===2)geo=new THREE.RingGeometry(.75+k*.15,1.10+k*.15,32,1,-1.0,2.1);else if(style===1)geo=new THREE.TorusGeometry(.54+k*.1,.025,5,32);else if(style===3)geo=new THREE.ConeGeometry(.11,.75,5);else if(style===0)geo=new THREE.PlaneGeometry(.42,.68);else if(style===4)geo=new THREE.TorusGeometry(.8,.08,6,32);else geo=new THREE.IcosahedronGeometry(.52,0);const m=new THREE.Mesh(geo,mat.clone());m.position.set(pos.x+Math.sin(k*2.4)*.5,1.05+k*.22,pos.z+Math.cos(k*2.4)*.5);m.rotation.set(style===2?.5:k*.6, -state.yaw, k*.7);scene.add(m);const life=.28+k*.06;fxList.push({mesh:m,life,maxLife:life,vx:Math.sin(k*2.4)*1.6,vy:style===3?2:0.55,vz:Math.cos(k*2.4)*1.6,isRing:false});}mat.dispose();
       }
 
       // 3D 鬼头顶血条与等级 Sprite 生成
@@ -1017,15 +1267,153 @@
 
       const eventMarkers = new THREE.Group(); scene.add(eventMarkers);
       let activeGhostEntity = null;
-      const sharedGhostHp = Object.create(null);
+      const activeGhostEntities = [];
       let projectiles = [];
       function clearProjectiles() { projectiles.forEach(p => scene.remove(p.mesh)); projectiles = []; }
 
+      // 每只鬼的每个技能都有独立 effectId、数值组合与效果描述；同一鬼的技能也不会复用同一效果配置。
+      const SKILL_THEMES = [
+        ['血影追魂','裂地鬼爪','怨念回响'],['阴风缠身','百鬼夜行','摄魂尖啸'],['镜面折返','幻影替身','碎镜风暴'],['纸嫁索命','红绳缚魂','冥轿冲锋'],['棺钉封脉','尸气喷涌','千棺坠落'],['迷雾吞光','鬼火追踪','无声突袭'],['逆时针摆','停秒斩','时间回环'],['焚魂火雨','灰烬爆裂','熔狱冲锋'],['虚空裂隙','规则剥夺','终焉凝视']
+      ];
+      const UNIQUE_EFFECTS = [
+        ['穿透贯伤','贯穿护体造成精准伤害'],['裂伤追击','造成伤害并追加短暂裂伤'],['蚀魂冲击','同时削减魂魄与理智'],['地脉震荡','震荡地面并短暂打断行动'],['怨索缠足','束缚目标并造成持续压制'],
+        ['影步突袭','瞬移到目标侧后方发动突袭'],['阴火灼烧','施加阴火并持续侵蚀'],['噬血回生','造成伤害并按比例恢复施术者'],['鬼雾遮蔽','制造遮蔽区域并扰乱目标'],['棺阵封锁','召出棺阵限制目标活动区域'],
+        ['镜返反制','短暂反制下一次攻击并反击'],['寒潮迟滞','寒气降低目标行动速度'],['魂钉标记','标记目标后引发追踪打击'],['纸傀围猎','召出纸傀从多方向夹击'],['惊魄尖啸','冲击理智并打断施法'],
+        ['血潮推涌','血浪推开目标并造成范围伤害'],['阴门转移','短距位移并清除部分负面状态'],['骨牢禁锢','骨刺合围限制目标移动'],['冥灯灼目','强光致盲并暴露目标位置'],['终式爆发','蓄力后造成高额重击']
+      ];
+      function makeGhostSkillSet(ev) {
+        const idx = Math.max(0, Number(ev.idx ?? String(ev.id).replace(/\D/g,'')) || 0);
+        const count = ev.isEvilGod ? 15 : (['S','SS','SSS'].includes(ev.rank) ? 3 : 2);
+        const themes = SKILL_THEMES[idx % SKILL_THEMES.length];
+        return Array.from({length:count},(_,i)=>{
+          const effectId = idx * 15 + i + 1;
+          const effectType = (idx * 3 + i * 7) % UNIQUE_EFFECTS.length;
+          const [effectName,effectText] = UNIQUE_EFFECTS[effectType];
+          const power = 18 + ((idx * 11 + i * 17) % 43);
+          const duration = 1.1 + (((idx * 7 + i * 13) % 19) / 10);
+          const range = 4 + ((idx * 5 + i * 3) % 11);
+          const name = `${ev.name}·${themes[i % themes.length]}·${effectName}`;
+          const desc = `专属效果：${effectText}；强度 ${power}，作用距离 ${range} 米，持续 ${duration.toFixed(1)} 秒。该技能拥有独立效果编号 #${effectId}，不会套用其他鬼的技能参数。`;
+          return {name,kind:'unique',effectId,effectType,power,duration,range,desc};
+        });
+      }
+      function applyUniqueSkillEffect(profile, side, caster, target) {
+        if (!profile) return;
+        const oldSan=state.san; const power = profile.power || 24, duration = profile.duration || 1.5;
+        if (side === 'enemy') {
+          switch (profile.effectType) {
+            case 0: state.hp=Math.max(1,state.hp-power); break;
+            case 1: state.hp=Math.max(1,state.hp-power); state.san=Math.max(0,state.san-3); break;
+            case 2: state.hp=Math.max(1,state.hp-power*.55); state.san=Math.max(0,state.san-power*.45); break;
+            case 3: state.controlledTimer=Math.max(state.controlledTimer,duration*.55); break;
+            case 4: state.controlledTimer=Math.max(state.controlledTimer,duration); break;
+            case 5: if(caster){const v=new THREE.Vector3(state.playerPos.x-caster.mesh.position.x,0,state.playerPos.z-caster.mesh.position.z).normalize();state.playerPos.addScaledVector(v,-Math.min(3,power/18));} state.hp=Math.max(1,state.hp-power*.45); break;
+            case 6: state.hp=Math.max(1,state.hp-power*.8); state.san=Math.max(0,state.san-5); break;
+            case 7: state.hp=Math.max(1,state.hp-power); if(caster)caster.hp=Math.min(caster.maxHp,caster.hp+power*.35); break;
+            case 8: state.san=Math.max(0,state.san-power*.55); state.controlledTimer=Math.max(state.controlledTimer,.6); break;
+            case 9: state.controlledTimer=Math.max(state.controlledTimer,duration*.8); state.hp=Math.max(1,state.hp-power*.35); break;
+            case 10: state.counterTimer=Math.max(state.counterTimer,duration); break;
+            case 11: state.hp=Math.max(1,state.hp-power*.65); state.dodgeTimer=Math.max(0,state.dodgeTimer-.15); break;
+            case 12: state.hp=Math.max(1,state.hp-power*.9); break;
+            case 13: state.hp=Math.max(1,state.hp-power*.7); state.san=Math.max(0,state.san-2); break;
+            case 14: state.san=Math.max(0,state.san-power*.7); state.controlledTimer=Math.max(state.controlledTimer,.45); break;
+            case 15: state.hp=Math.max(1,state.hp-power*1.1); state.playerPos.x+=Math.sign(state.playerPos.x-(caster?.mesh.position.x||0))*1.2; break;
+            case 16: state.hp=Math.max(1,state.hp-power*.4); state.san=Math.min(100,state.san+2); break;
+            case 17: state.controlledTimer=Math.max(state.controlledTimer,duration*.9); state.hp=Math.max(1,state.hp-power*.5); break;
+            case 18: state.san=Math.max(0,state.san-power*.8); state.hp=Math.max(1,state.hp-power*.25); break;
+            default: state.hp=Math.max(1,state.hp-power*1.35); state.san=Math.max(0,state.san-7); break;
+          }
+          flash('rgba(255,0,0,.38)'); toast(`${caster?.ev?.name||'诡异'}发动「${profile.name}」：${profile.desc}`);
+        state.san=oldSan-Math.max(0,oldSan-state.san)*sanityFactor()+Math.max(0,state.san-oldSan);
+        } else {
+          const enemy = target || activeGhostEntity;
+          switch (profile.effectType) {
+            case 0: if(enemy){enemy.hp=Math.max(0,enemy.hp-power);updateGhostLabel(enemy);} break;
+            case 1: if(enemy){enemy.hp=Math.max(0,enemy.hp-power);enemy.stunTimer=Math.max(enemy.stunTimer||0,.35);updateGhostLabel(enemy);} break;
+            case 2: if(enemy){enemy.hp=Math.max(0,enemy.hp-power*.7);enemy.stunTimer=Math.max(enemy.stunTimer||0,duration*.35);updateGhostLabel(enemy);} state.san=Math.min(100,state.san+3); break;
+            case 3: if(enemy){enemy.stunTimer=Math.max(enemy.stunTimer||0,duration);enemy.hp=Math.max(0,enemy.hp-power*.4);updateGhostLabel(enemy);} break;
+            case 4: if(enemy){enemy.stunTimer=Math.max(enemy.stunTimer||0,duration*.8);updateGhostLabel(enemy);} break;
+            case 5: {const dir=new THREE.Vector3(-Math.sin(state.yaw),0,-Math.cos(state.yaw));state.playerPos.addScaledVector(dir,Math.min(4,power/12));resolveObstacles(state.playerPos,.55);if(enemy){enemy.hp=Math.max(0,enemy.hp-power*.55);updateGhostLabel(enemy);}break;}
+            case 6: if(enemy){enemy.hp=Math.max(0,enemy.hp-power);updateGhostLabel(enemy);} state.corruption=Math.min(100,state.corruption+(mastered(caster)?0:2)); break;
+            case 7: if(enemy){enemy.hp=Math.max(0,enemy.hp-power);state.hp=Math.min(state.maxHp,state.hp+power*.25);updateGhostLabel(enemy);} break;
+            case 8: state.stealthTimer=Math.max(state.stealthTimer||0,duration);state.san=Math.min(100,state.san+4);break;
+            case 9: if(enemy){enemy.stunTimer=Math.max(enemy.stunTimer||0,duration*.65);enemy.hp=Math.max(0,enemy.hp-power*.8);updateGhostLabel(enemy);}break;
+            case 10: state.hardenTimer=Math.max(state.hardenTimer||0,duration);if(enemy){enemy.hp=Math.max(0,enemy.hp-power*.5);updateGhostLabel(enemy);}break;
+            case 11: if(enemy){enemy.hp=Math.max(0,enemy.hp-power*.75);enemy.chargeTimer=0;updateGhostLabel(enemy);}break;
+            case 12: if(enemy){enemy.hp=Math.max(0,enemy.hp-power*1.15);updateGhostLabel(enemy);}break;
+            case 13: if(enemy){enemy.hp=Math.max(0,enemy.hp-power*.9);enemy.stunTimer=Math.max(enemy.stunTimer||0,.5);updateGhostLabel(enemy);}break;
+            case 14: if(enemy){enemy.hp=Math.max(0,enemy.hp-power*.45);enemy.stunTimer=Math.max(enemy.stunTimer||0,duration*.6);updateGhostLabel(enemy);}state.san=Math.min(100,state.san+5);break;
+            case 15: for(const e of activeGhostEntities){if(e.mesh.position.distanceTo(state.playerPos)<profile.range){e.hp=Math.max(0,e.hp-power*.65);updateGhostLabel(e);}}break;
+            case 16: state.stealthTimer=Math.max(state.stealthTimer||0,duration*.7);state.hp=Math.min(state.maxHp,state.hp+power*.2);break;
+            case 17: if(enemy){enemy.stunTimer=Math.max(enemy.stunTimer||0,duration);enemy.hp=Math.max(0,enemy.hp-power*.6);updateGhostLabel(enemy);}break;
+            case 18: if(enemy){enemy.hp=Math.max(0,enemy.hp-power*.8);updateGhostLabel(enemy);}state.san=Math.min(100,state.san+6);break;
+            default: if(enemy){enemy.hp=Math.max(0,enemy.hp-power*1.4);enemy.stunTimer=Math.max(enemy.stunTimer||0,.7);updateGhostLabel(enemy);}break;
+          }
+          toast(`契约鬼【${caster?.name||'鬼灵'}】发动「${profile.name}」！`);
+        }
+        updateHUD();
+      }
+      function showBossIntro(ev) {
+        const el=document.getElementById('boss-intro'); if(!el) return;
+        document.getElementById('boss-intro-rank').textContent = ev.isEvilGod ? '邪神 · 不可契约' : `${ev.rank}级副本 · 领域展开`;
+        document.getElementById('boss-intro-name').textContent=ev.name;
+        document.getElementById('boss-intro-sub').textContent=ev.isEvilGod?'七邪神试炼 · 击败七尊方可通关':'媒介共鸣 · 规则降临';
+        el.classList.remove('hidden'); clearTimeout(window.__bossIntroTimer); window.__bossIntroTimer=setTimeout(()=>el.classList.add('hidden'),2200);
+      }
+      function saveTestGame() {
+        const activeGhosts = activeGhostEntities.map(g => ({ id:g.ev.id, hp:g.hp, maxHp:g.maxHp, x:g.mesh.position.x, z:g.mesh.position.z, skillIndex:g.skillIndex||0, attackCd:g.attackCd||0, skillCd:g.skillCd||0, stunTimer:g.stunTimer||0 }));
+        const data={world:state.world,hp:state.hp,maxHp:state.maxHp,san:state.san,corruption:state.corruption,lv:state.lv,exp:state.exp,sp:state.sp,stats:state.stats,items:state.items,contracted:state.contracted,activeGhostIdx:state.activeGhostIdx,activeGhosts,resolvedEvents:state.resolvedEvents,reportedEvents:state.reportedEvents,evilGodDefeated:state.evilGodDefeated,trialWorlds:state.trialWorlds,dungeonEvents:state.dungeonEvents,lives:state.lives,selectedSkillSlot:state.selectedSkillSlot||0,player:{x:state.playerPos.x,z:state.playerPos.z,yaw:state.yaw,pitch:state.pitch},isDay:state.isDay};
+        localStorage.setItem('yuguilu_test_save_v2',JSON.stringify(data));
+        document.getElementById('test-save-status').textContent='保存成功！存档在当前设备浏览器中。';
+      }
+      function loadTestGame() {
+        try { const d=JSON.parse(localStorage.getItem('yuguilu_test_save_v2')||'null'); if(!d) throw new Error('没有找到存档');
+          ['world','hp','maxHp','san','corruption','lv','exp','sp','stats','items','contracted','activeGhostIdx','resolvedEvents','reportedEvents','evilGodDefeated','trialWorlds','dungeonEvents','lives','isDay'].forEach(k=>{if(d[k]!==undefined)state[k]=d[k]});
+          state.playerPos.set(d.player?.x||0,1.72,d.player?.z||7); state.yaw=d.player?.yaw||0; state.pitch=d.player?.pitch||0;
+          const wo=WORLD_MAP[state.world]||WORLDS[0], bg=(wo.id==='human'&&state.isDay)?wo.dayBg:wo.nightBg; scene.background.setHex(bg); scene.fog.color.setHex(bg); floorMat.map=makeFloorTex(wo.floor); floorMat.bumpMap=stonePair(wo.floor).bump; floorMat.needsUpdate=true;
+          // 先彻底清除旧实体：旧版本只移除了最近的一只鬼，数组里的其他鬼仍会运行 AI 并造成隐形攻击。
+          clearActiveGhostEntities(); clearProjectiles();
+          // 恢复存档中仍在场的诡异，让模型、血量和攻击逻辑保持一致。
+          const savedGhosts = Array.isArray(d.activeGhosts) ? d.activeGhosts : [];
+          const availableEvents = [...getWorldEvents(state.world),...SEVEN_EVIL_GODS.map(e=>({...e,x:0,z:-5}))];
+          savedGhosts.forEach(saved => {
+            const ev = availableEvents.find(item => item.id === saved.id);
+            if (!ev || state.resolvedEvents.includes(ev.id)) return;
+            createGhostEntity(ev);
+            const g = activeGhostEntities[activeGhostEntities.length - 1];
+            if (!g || g.ev.id !== saved.id) return;
+            g.mesh.position.set(Number(saved.x) || ev.x, 0, Number(saved.z) || ev.z);
+            g.hp = Math.max(1, Math.min(g.maxHp, Number(saved.hp) || g.maxHp));
+            g.skillIndex = Number(saved.skillIndex) || 0;
+            g.attackCd = Math.max(0, Number(saved.attackCd) || 0);
+            g.skillCd = Math.max(0, Number(saved.skillCd) || 0);
+            g.stunTimer = Math.max(0, Number(saved.stunTimer) || 0);
+          });
+          activeGhostEntity = activeGhostEntities[0] || null;
+          rebuildEventMarkers(); updateHUD();
+          document.getElementById('test-save-status').textContent='读取成功！诡异实体已同步恢复。';
+        } catch(e){document.getElementById('test-save-status').textContent=e.message||'读取失败';}
+      }
+      function performCounter() {
+        if(!state.running||state.paused||state.gameOver||state.counterCooldown>0) return;
+        castPose(4); state.counterTimer=.34; state.counterCooldown=.5; flash('rgba(52,211,153,.28)'); toast('架势已立！在接下来 0.34 秒内承受攻击即可防御反击。');
+      }
+
+      function clearActiveGhostEntities() {
+        for (const g of activeGhostEntities) {
+          if (g.mesh) { g.mesh.traverse(obj=>{if(obj.geometry&&obj.geometry!==artSphere)obj.geometry.dispose();if(obj.material&&!Array.isArray(obj.material)&&![artWood,artGold,artTile,artDark,artSkin,faceLips,faceEyes,faceBrows].includes(obj.material))obj.material.dispose();}); if(g.labelTex)g.labelTex.dispose();scene.remove(g.mesh); }
+          if (g.domainMesh) scene.remove(g.domainMesh);
+        }
+        activeGhostEntities.length = 0;
+        activeGhostEntity = null;
+      }
+
       function createGhostEntity(ev) {
-        if (activeGhostEntity) scene.remove(activeGhostEntity.mesh);
-        clearProjectiles();
+        if (activeGhostEntities.some(g => g.ev.id === ev.id)) { toast(`${ev.name}已经在场了。`); return; }
+        if (!ev.skill2) ev.skill2 = makeGhostSkillSet(ev)[1]?.name || `${ev.name}·鬼影突袭`;
+        if (!ev.skillSet) ev.skillSet = makeGhostSkillSet(ev);
         const g = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: ev.color, emissive: ev.color, emissiveIntensity: 0.48, transparent: true, opacity: 0.86, roughness: 0.4 });
+        const mat = new THREE.MeshStandardMaterial({ color: 0x49101d, emissive: ev.color, emissiveIntensity: 0.18, transparent: true, opacity: 0.86, roughness: 0.4 });
         const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.48, 1.65, 10), mat); torso.position.y = 1.35; g.add(torso);
         const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.7, 0.85, 10, 1, true), mat); skirt.position.y = 0.45; g.add(skirt);
         const gFaceTex = makeCreepyFaceTex('#ff1122');
@@ -1040,25 +1428,51 @@
         const halo = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.12, 28), new THREE.MeshBasicMaterial({ color: ev.color, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }));
         halo.rotation.x = -Math.PI / 2; halo.position.y = 0.08; g.add(halo);
 
+        for(const m of [torso,skirt,head,hair,armL,armR]){g.remove(m);m.geometry.dispose();}
+        const variant=(ev.idx||0)%5, cloth=new THREE.MeshStandardMaterial({color:[0x66121e,0x292733,0x42423b,0x23172c,0x49301b][variant],map:clothTexture,roughness:.82,side:THREE.DoubleSide});
+        const ghostSkin=new THREE.MeshStandardMaterial({color:0xc8c5c8,map:skinTexture,roughness:.76});
+        const figure=new THREE.Group();g.add(figure);figure.rotation.y=Math.PI;
+        robe(figure,cloth,.18,[[.69,0],[.48,.35],[.35,.85],[.24,1.4],[.32,1.8],[.15,2.05]]);
+        faceDetails(figure,ghostSkin,2.42,1.55,true);
+        for(let i=0;i<7;i++){const a=(i-3)*.11;beam(figure,artDark,[a,2.53,.12],[a*1.4,1.05+(i%3)*.16,.31],.075,.018);}
+        for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.29,1.95,0);arm.rotation.z=-side*.7;arm.rotation.x=-.6;figure.add(arm);robe(arm,cloth,-.73,[[.23,0],[.18,.25],[.12,.73]]);const h=handModel(arm,ghostSkin,side);h.position.y=-.78;h.rotation.z=Math.PI;h.scale.setScalar(1.4);}
+        if(variant===0||ev.isEvilGod){for(let i=-3;i<=3;i++)beam(figure,artGold,[i*.065,2.59,0],[i*.11,2.88-Math.abs(i)*.035,0],.025,.009);}
+        const mantle=new THREE.MeshStandardMaterial({color:variant===0?0x9b2437:0x494047,map:clothTexture,roughness:.73,side:THREE.DoubleSide});
+        for(let i=0;i<5;i++){const a=(i-2)*.16;const ribbon=beam(figure,mantle,[a,1.73,.11],[a*1.55,.30+(i%2)*.25,.22],.105,.025);ribbon.rotation.z+=(i-2)*.08;}
+        const collar=new THREE.MeshStandardMaterial({color:0xc1a06c,roughness:.58,metalness:.4});for(const side of [-1,1]){beam(figure,collar,[side*.18,2.12,-.12],[-side*.08,1.56,-.27],.025,.035);}
+        if(ev.isEvilGod){for(let k=0;k<8;k++){const ang=k*Math.PI/4;beam(figure,artGold,[Math.cos(ang)*.24,2.3+Math.sin(ang)*.22,.15],[Math.cos(ang)*.78,2.3+Math.sin(ang)*.78,.35],.033,.014);}}
+        g.userData.artFigure=figure;g.userData.artArms=figure.children.filter(o=>o.isGroup&&Math.abs(o.position.x)>.25&&o.position.y===1.95);g.userData.attackAnim=0;
+        for(let i=0;i<6;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:auraTex,color:i%2?0xff183b:0x160009,transparent:true,opacity:.5,depthWrite:false}));sp.position.set(Math.cos(i)*.65,.5+i*.35,Math.sin(i)*.65);sp.scale.set(.8,1.4,1);g.add(sp);}
         const labelCanvas = createGhostLabelCanvas();
         const labelTex = new THREE.CanvasTexture(labelCanvas);
         const labelSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex, transparent: true }));
         labelSprite.scale.set(2.8, 0.8, 1); labelSprite.position.y = 3.35; g.add(labelSprite);
 
         g.position.set(ev.x, 0, ev.z); scene.add(g);
-        activeGhostEntity = {
-          ev, mesh: g, hp: Number.isFinite(sharedGhostHp[ev.id]) ? sharedGhostHp[ev.id] : RANK_HP[ev.rank], maxHp: RANK_HP[ev.rank],
-          atk: RANK_ATK[ev.rank], attackCd: 1.0, skillCd: 3.4, stunTimer: 0,
+        const entity = {
+          ev, mesh: g, hp: RANK_HP[ev.rank], maxHp: RANK_HP[ev.rank],
+          atk: Math.round((ev.isEvilGod ? 118 : RANK_ATK[ev.rank]) * (state.isDay ? 0.68 : 1)), attackCd: 1.0, skillCd: ev.isEvilGod ? 2.5 : 3.4, stunTimer: 0,
           chargeTimer: 0, chargeDir: new THREE.Vector3(), phase: 0,
-          labelCanvas, labelTex
+          skillSet: makeGhostSkillSet(ev), bossStage: 1, skillIndex: 0, domainLevel: (ev.rank==='S' && state.contracted.some(c=>c.rank==='SSS')) ? 0 : (['S','SS','SSS'].includes(ev.rank) ? RANKS.indexOf(ev.rank) - RANKS.indexOf('S') + 1 : 0),
+          domainMesh: null, introDone: false, labelCanvas, labelTex
         };
-        updateGhostLabel(activeGhostEntity);
-        sharedGhostHp[ev.id] = activeGhostEntity.hp;
+        if(ev.rank==='S' && state.contracted.some(c=>c.rank==='SSS')) toast('你的SSS级契约鬼压制了S级鬼域！');
+        if (entity.domainLevel) {
+          const dom = new THREE.Mesh(new THREE.RingGeometry(5.8, 6.15, 64), new THREE.MeshBasicMaterial({color: domainProfile(ev).color, side: THREE.DoubleSide, transparent:true, opacity:.5}));
+          dom.rotation.x = -Math.PI/2; dom.position.set(ev.x,.06,ev.z); scene.add(dom); entity.domainMesh = dom;
+        }
+        if(netReady) entity.hp=Math.min(entity.hp,sharedGhostHp[hpKeys.get(ev.id)]??entity.hp);
+        activeGhostEntities.push(entity);
+        activeGhostEntity = entity;
+        if (entity.domainLevel || ev.isEvilGod) showBossIntro(ev);
+        updateGhostLabel(entity);
       }
 
       // ==================== 游戏状态 ====================
       const state = {
-        running: false, paused: false, gameOver: false,
+        running: false, paused: false, gameOver: false, lives: 3, touchPromptId: null,
+        counterTimer: 0, counterCooldown: 0, dungeonEvents: [], evilGodDefeated: [], trialWorlds: [],
+        selectedSkillSlot: 0,
         world: 'human', thirdPerson: false,
         hp: 100, maxHp: 100, san: 100, corruption: 0,
         lv: 1, exp: 0, nextExp: 50, sp: 0,
@@ -1079,11 +1493,14 @@
         bobPhase: 0, keys: {}, joy: { x: 0, y: 0 }
       };
 
+      function sanityFactor(){return Math.max(.25,1-Math.max(0,getHighestRankIdx()+1)*.095);}
+      let safeSeconds=0, healingNotice=false;
       function getHighestRankIdx() { return state.contracted.length === 0 ? -1 : Math.max(...state.contracted.map(g => RANKS.indexOf(g.rank))); }
 
       function rebuildEventMarkers() {
         while (eventMarkers.children.length) eventMarkers.remove(eventMarkers.children[0]);
         const list = getWorldEvents(state.world);
+        if(challengeReady()){const b=new THREE.Mesh(new THREE.CylinderGeometry(1.8,3.5,30,32,1,true),new THREE.MeshBasicMaterial({color:0xff1538,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));b.position.set(0,15,5);eventMarkers.add(b);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:makeSignTex('邪神试炼 · E','#480810','#ffdf99')}));sp.position.set(0,5,5);sp.scale.set(6,1.5,1);eventMarkers.add(sp);}
         list.forEach(ev => {
           if (state.resolvedEvents.includes(ev.id)) return;
           const beam = new THREE.Mesh(
@@ -1091,6 +1508,10 @@
             new THREE.MeshBasicMaterial({ color: ev.color, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
           );
           beam.position.set(ev.x, 7, ev.z); eventMarkers.add(beam);
+          const c=document.createElement('canvas'); c.width=512; c.height=96; const x=c.getContext('2d');
+          x.fillStyle='rgba(8,5,12,.86)'; x.fillRect(4,4,504,88); x.strokeStyle=RANK_COLORS[ev.rank]||'#facc15'; x.lineWidth=5; x.strokeRect(4,4,504,88);
+          x.fillStyle='#fff2c7'; x.font='bold 34px serif'; x.textAlign='center'; x.fillText(`${ev.rank}级诡异 · ${ev.name}`,256,60);
+          const tx=new THREE.CanvasTexture(c); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true})); sp.scale.set(7.2,1.35,1); sp.position.set(ev.x,14.5,ev.z); eventMarkers.add(sp);
         });
       }
 
@@ -1106,7 +1527,7 @@
         drawScareFace(hexColor); Sound.scare();
         elScare.classList.remove('show'); void elScare.offsetWidth; elScare.classList.add('show');
         document.body.classList.remove('shaking'); void document.body.offsetWidth; document.body.classList.add('shaking');
-        state.san = Math.max(0, state.san - 3);
+        state.san = Math.max(0, state.san - 3 * sanityFactor());
         if (state.san <= 0) endGame('理智归零', '理智被诡异突脸彻底击溃。');
       }
 
@@ -1123,6 +1544,7 @@
         document.getElementById('lv-badge').textContent = `Lv.${state.lv}`;
         document.getElementById('hp-text').textContent = `${Math.max(0, Math.round(state.hp))}/${state.maxHp}`;
         document.getElementById('hp-bar').style.width = `${Math.max(0, state.hp / state.maxHp * 100)}%`;
+        const lifeEl=document.getElementById('life-count'); if(lifeEl) lifeEl.textContent = `${'♥ '.repeat(Math.max(0,state.lives)).trim()}（${state.lives}/3）`;
         document.getElementById('san-text').textContent = `${Math.round(state.san)}/100`;
         document.getElementById('san-bar').style.width = `${state.san}%`;
         document.getElementById('corrupt-text').textContent = `${Math.round(state.corruption)}%`;
@@ -1135,6 +1557,8 @@
         const skillBtn = document.getElementById('btn-skill');
         const atkBtn = document.getElementById('btn-kill');
         document.getElementById('skill-cd-label').textContent = state.skillCd > 0 ? state.skillCd.toFixed(1) + 's' : 'Q';
+        const slotLabel = document.getElementById('skill-slot-label');
+        if(slotLabel){const sg=state.contracted[state.activeGhostIdx];const total=sg?(sg.skillSet?.length||(['S','SS','SSS'].includes(sg.rank)?3:2)):2;slotLabel.textContent=`${(state.selectedSkillSlot%total)+1}/${total}`;}
         document.getElementById('atk-cd-label').textContent = state.attackCd > 0 ? state.attackCd.toFixed(1) + 's' : 'F';
         if (skillBtn) skillBtn.style.opacity = state.skillCd > 0 ? '0.62' : '1';
         if (atkBtn) atkBtn.style.opacity = state.attackCd > 0 ? '0.62' : '1';
@@ -1145,12 +1569,12 @@
         document.getElementById('btn-cam').textContent = state.thirdPerson ? '第三人称' : '第一人称';
         document.body.classList.toggle('san-low', state.san < 35);
 
-        const humanReported = HUMAN_EVENTS.filter(ev => state.reportedEvents.includes(ev.id)).length;
-        const pendingReport = HUMAN_EVENTS.filter(ev => state.resolvedEvents.includes(ev.id) && !state.reportedEvents.includes(ev.id)).length;
-        document.getElementById('bureau-progress').textContent = `${humanReported} / ${HUMAN_EVENTS.length} 件`;
+        const humanReported = BUREAU_MAP_MISSIONS.filter(ev => state.reportedEvents.includes(ev.id)).length;
+        const pendingReport = BUREAU_MAP_MISSIONS.filter(ev => state.resolvedEvents.includes(ev.id) && !state.reportedEvents.includes(ev.id)).length;
+        document.getElementById('bureau-progress').textContent = `${humanReported} / ${BUREAU_MAP_MISSIONS.length} 张地图`;
         document.getElementById('bureau-tip').textContent = pendingReport > 0
           ? `有 ${pendingReport} 件待归档！快回蓝色御鬼局`
-          : '处理灵异事件后回御鬼局归档获胜';
+          : '探索十处不同地图，处理十件灵异事件后回御鬼局归档';
 
         const gCard = document.getElementById('ghost-hp-card');
         if (activeGhostEntity) {
@@ -1374,46 +1798,45 @@
 
       function finalizeContract(gh) {
         const ev = gh.ev;
-        state.contracted.push({ evId: ev.id, name: ev.name, rank: ev.rank, color: ev.color, hex: '#' + ev.color.toString(16).padStart(6, '0'), skill: ev.skill, desc: SKILL_DESC[ev.skill] || '', usesLeft: ev.maxUses || -1 });
+        state.contracted.push({ evId: ev.id, name: ev.name, rank: ev.rank, color: ev.color, hex: '#' + ev.color.toString(16).padStart(6, '0'), skill: ev.skill, skill2: ev.skill2 || makeGhostSkillSet(ev)[1]?.name || (ev.name + '·鬼影突袭'), skillSet: makeGhostSkillSet(ev), desc: SKILL_DESC[ev.skill] || '', usesLeft: ev.maxUses || -1 });
         state.activeGhostIdx = state.contracted.length - 1;
-        state.resolvedEvents.push(ev.id);
+        state.resolvedEvents.push(ev.id); publishSharedProgress();
         spawnSkillFX(ev.color, gh.mesh.position, true);
-        scene.remove(gh.mesh); activeGhostEntity = null; clearProjectiles();
+        scene.remove(gh.mesh); if(gh.domainMesh)scene.remove(gh.domainMesh); const gi=activeGhostEntities.findIndex(x=>x===gh); if(gi>=0)activeGhostEntities.splice(gi,1); activeGhostEntity = null;
         rebuildEventMarkers(); grantExp(60 + RANKS.indexOf(ev.rank) * 35);
         flash('rgba(245,197,99,0.5)'); Sound.tone(520, 0.45, 'triangle', 0.22, 220);
         toast(`契约成功！记得回「御鬼局」归档封锁 ${ev.name} 事件！`);
         updateHUD();
-        publishSharedProgress();
       }
 
       function handleBureauReport() {
-        const pending = HUMAN_EVENTS.filter(ev => state.resolvedEvents.includes(ev.id) && !state.reportedEvents.includes(ev.id));
+        const pending = BUREAU_MAP_MISSIONS.filter(ev => state.resolvedEvents.includes(ev.id) && !state.reportedEvents.includes(ev.id));
         if (pending.length === 0) {
-          const done = HUMAN_EVENTS.filter(ev => state.reportedEvents.includes(ev.id)).length;
-          openDialog('御鬼局总部', '陆执事', `当前已封锁归档 ${done} / ${HUMAN_EVENTS.length} 件人间灵异事件。去街区触发并处理更多事件再来归档！`, [
+          const done = BUREAU_MAP_MISSIONS.filter(ev => state.reportedEvents.includes(ev.id)).length;
+          openDialog('御鬼局总部', '陆执事', `当前已完成 ${done} / ${BUREAU_MAP_MISSIONS.length} 张地图档案。每个世界都有独立的首领事件：人间、鬼界、血海、镜城、冥婚镇、千棺岭、古驿道、停滞城、焚天狱、终焉界。请逐界击败指定诡异，再回来归档。`, [
             { label: '领取局内补给（镇魂丹 +1）', action: () => { state.items.pill++; toast('已领取御鬼局镇魂丹补给'); } },
             { label: '离开', action: () => {} }
           ]);
           return;
         }
-        pending.forEach(ev => state.reportedEvents.push(ev.id));
-        const done = HUMAN_EVENTS.filter(ev => state.reportedEvents.includes(ev.id)).length;
+        pending.forEach(ev => state.reportedEvents.push(ev.id)); publishSharedProgress();
+        const done = BUREAU_MAP_MISSIONS.filter(ev => state.reportedEvents.includes(ev.id)).length;
         state.san = Math.min(100, state.san + pending.length * 10);
         state.hp = state.maxHp;
         flash('rgba(56,189,248,0.45)'); Sound.tone(660, 0.5, 'triangle', 0.22, 220);
         toast(`御鬼局归档 ${pending.length} 件诡异事件！（进度 ${done}/${HUMAN_EVENTS.length}）`);
-        publishSharedProgress();
-        if (done >= HUMAN_EVENTS.length) {
-          endGame('诡异绝迹 · 人间安宁', '你协助御鬼局处理并封锁了全部灵异事件，彻底阻断了诡异入侵，拯救了人间！', true);
+        if (done >= BUREAU_MAP_MISSIONS.length) {
+          toast('十界地图档案已封锁！终局入口开启：前往地图「无间·终焉界」，击败七尊邪神才算真正通关！');
         }
       }
 
       function tryTalk() {
         if (!state.running || state.paused || state.gameOver) return;
+        if(challengeTalk())return;
         // 1. 御鬼局 / NPC 对话
         for (const npc of NPCS) {
-          if (state.world === 'human' && Math.hypot(state.playerPos.x - npc.x, state.playerPos.z - npc.z) < 4.5) {
-            if (npc.id === 'npc_bureau') { handleBureauReport(); return; }
+          if (Math.hypot(state.playerPos.x - npc.x, state.playerPos.z - npc.z) < 4.5) {
+            if (npc.id === 'npc_bureau' && state.world==='human') { handleBureauReport(); return; }
             openDialog(npc.role, npc.name, npc.text, [
               { label: npc.id === 'npc_med' ? '接受治疗（理智 +20，魂魄 +30）' : (npc.id === 'npc_shop' ? '接过安魂香（+1）' : '多谢指点'), action: () => {
                 if (npc.id === 'npc_med') { state.san = Math.min(100, state.san + 20); state.hp = Math.min(state.maxHp, state.hp + 30); toast('理智与魂魄已恢复！'); }
@@ -1433,14 +1856,15 @@
           return;
         }
         // 3. 诡异对话
+        activeGhostEntity = activeGhostEntities.filter(g=>g.mesh.visible).sort((a,b)=>a.mesh.position.distanceTo(state.playerPos)-b.mesh.position.distanceTo(state.playerPos))[0] || null;
         if (activeGhostEntity && activeGhostEntity.mesh.position.distanceTo(state.playerPos) < 10) {
           const ev = activeGhostEntity.ev;
           const isLow = ['E','D','C','B','A'].includes(ev.rank);
-          if (state.isDay && isLow) { toast('白天看不见该鬼，无法对话与契约！'); return; }
+          // 白天诡异仍然存在，可对话与战斗，只是实力下降。
           const isFull = state.contracted.length >= MAX_CONTRACTS;
-          const canCon = !isFull && activeGhostEntity.hp <= activeGhostEntity.maxHp * 0.30;
+          const canCon = !activeGhostEntity.ev.isEvilGod && !isFull && activeGhostEntity.hp <= activeGhostEntity.maxHp * 0.30;
           openDialog(`${ev.rank}级诡异`, ev.name, ev.line, [
-            { label: isFull ? `契约已满 (${MAX_CONTRACTS}/${MAX_CONTRACTS})，请先解契` : (canCon ? '进入解谜小游戏契约' : '血量高于 30% 暂不可契约'), action: () => { if (canCon) startContractPuzzles(activeGhostEntity); } },
+            { label: activeGhostEntity.ev.isEvilGod ? '邪神不可契约，只能击败' : (isFull ? `契约已满 (${MAX_CONTRACTS}/${MAX_CONTRACTS})，请先解契` : (canCon ? '进入解谜小游戏契约' : '血量高于 30% 暂不可契约')) , action: () => { if (canCon) startContractPuzzles(activeGhostEntity); } },
             { label: '沉默退开', action: () => {} }
           ]);
           return;
@@ -1448,15 +1872,54 @@
         toast('附近没有可对话的目标');
       }
 
+      function checkTouchEncounter() {
+        if (!state.running || state.paused || state.gameOver) return;
+        const nearby = getWorldEvents(state.world).find(ev => !state.resolvedEvents.includes(ev.id) && !activeGhostEntities.some(g=>g.ev.id===ev.id) && Math.hypot(state.playerPos.x-ev.x,state.playerPos.z-ev.z) < 2.35);
+        if (!nearby) { state.touchPromptId = null; return; }
+        if (state.touchPromptId === nearby.id) return;
+        state.touchPromptId = nearby.id;
+        openDialog('诡异媒介 · 触碰确认', `${nearby.rank}级【${nearby.name}】`,
+          `你已触碰异常媒介：${nearby.zone || nearby.worldName || state.world}。
+
+媒介正在回应……你确定要触发这个诡异吗？`,
+          [
+            { label:'确定，触发诡异', action:()=>{ if(nearby.isEvilGod) state.dungeonEvents.push(nearby.id); createGhostEntity(nearby); toast(`媒介共鸣！${nearby.rank}级【${nearby.name}】现身！`); } },
+            { label:'取消，离开媒介', action:()=>toast('你收回了手；离开媒介后可再次触发。') }
+          ]);
+      }
+
       function tryInteract() {
         if (!state.running || state.paused || state.gameOver) return;
+        if(challengeTalk())return;
+        if(state.world!=='human'&&NPCS.some(n=>Math.hypot(state.playerPos.x-n.x,state.playerPos.z-n.z)<4.5)){tryTalk();return;}
+        // 所有等级的鬼统一采用媒介触碰触发，并先弹出确认对话框。
+        {
+          const nearbyGhost = getWorldEvents(state.world).find(ev =>
+            !state.resolvedEvents.includes(ev.id) && !activeGhostEntities.some(g=>g.ev.id===ev.id) &&
+            Math.hypot(state.playerPos.x - ev.x, state.playerPos.z - ev.z) < 5.2
+          );
+          if (nearbyGhost) {
+            openDialog('诡异媒介 · 触碰确认', `${nearbyGhost.rank}级【${nearbyGhost.name}】`,
+              `你触碰到了异常媒介：${nearbyGhost.zone || state.world}。\n\n媒介正在回应……你确定要触发这个诡异吗？`,
+              [
+                { label: '确定，触发诡异', action: () => {
+                  if (nearbyGhost.isEvilGod) state.dungeonEvents.push(nearbyGhost.id);
+                  createGhostEntity(nearbyGhost);
+                  toast(`媒介共鸣！${nearbyGhost.rank}级【${nearbyGhost.name}】现身！`);
+                }},
+                { label: '取消，暂时离开', action: () => toast('你收回了手，媒介暂时沉寂。') }
+              ]);
+            return;
+          }
+        }
+
         if (state.world === 'human' && Math.hypot(state.playerPos.x - BUREAU_POS.x, state.playerPos.z - (BUREAU_POS.z + 3.6)) < 5.0) { handleBureauReport(); return; }
         if (Math.hypot(state.playerPos.x - PORTAL_POS.x, state.playerPos.z - PORTAL_POS.z) < 4.5) {
           if (state.world === 'human' && getHighestRankIdx() < RANKS.indexOf('B')) {
             openDialog('阴阳界门 · 禁区警告', '鬼界入口', '进入「鬼的世界」前需至少契约 1 只 B 级及以上诡异！否则踏入 5 秒内必死。确定强行进入？', [
               { label: '我已准备，强行踏入鬼界', action: () => {
                 state.world = 'ghost';
-                if (activeGhostEntity) { scene.remove(activeGhostEntity.mesh); activeGhostEntity = null; }
+                activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; activeGhostEntity=null;
                 clearProjectiles(); state.playerPos.set(0, 1.72, 24);
                 scene.fog.color.setHex(0x26040a); scene.background.setHex(0x26040a);
                 floorMat.map = makeFloorTex('#2a0b12'); state.ghostWorldDeathTimer = 5.0; rebuildEventMarkers(); updateHUD();
@@ -1466,7 +1929,7 @@
             return;
           }
           state.world = state.world === 'human' ? 'ghost' : 'human';
-          if (activeGhostEntity) { scene.remove(activeGhostEntity.mesh); activeGhostEntity = null; }
+          activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; activeGhostEntity=null;
           clearProjectiles();
           state.playerPos.set(0, 1.72, state.world === 'human' ? 12 : 24);
           scene.fog.color.setHex(state.world === 'human' ? 0x090b10 : 0x26040a);
@@ -1477,7 +1940,7 @@
         if (activeGhostEntity && activeGhostEntity.mesh.position.distanceTo(state.playerPos) < 10) {
           const isLow = ['E','D','C','B','A'].includes(activeGhostEntity.ev.rank);
           if (state.isDay && isLow) {
-            toast('白天阳气盛，该鬼已隐匿看不见，夜晚才能契约！');
+            toast('白天阳气压制：诡异仍在场，但战力下降。');
             return;
           }
           if (state.contracted.length >= MAX_CONTRACTS) {
@@ -1500,10 +1963,11 @@
         if (state.attackCd > 0) return;
         state.attackCd = 0.5;
         const g = state.contracted[state.activeGhostIdx] || state.contracted[0];
-        spawnSkillFX(g.color, state.playerPos, false);
+        const style=possession(g); castPose(7,style); train(g,1); auraTime=2; toast(possessionNames[style]);
         Sound.skillFx();
-        if (!activeGhostEntity || activeGhostEntity.mesh.position.distanceTo(state.playerPos) > 12) return;
-        const dodgeChance = activeGhostEntity.stunTimer > 0 ? 0 : (RANK_DODGE[activeGhostEntity.ev.rank] || 0.2);
+        activeGhostEntity = activeGhostEntities.filter(x=>x.mesh.visible).sort((a,b)=>a.mesh.position.distanceTo(state.playerPos)-b.mesh.position.distanceTo(state.playerPos))[0] || null;
+        if (!activeGhostEntity || activeGhostEntity.mesh.position.distanceTo(state.playerPos) > ([8,10,5,6,5,4][style]+(hasGod(5)?3:0))) return;
+        const dodgeChance = (realmTime > 0 || activeGhostEntity.stunTimer > 0) ? 0 : (RANK_DODGE[activeGhostEntity.ev.rank] || 0.2);
         if (Math.random() < dodgeChance) {
           const side = Math.random() < 0.5 ? 1 : -1;
           activeGhostEntity.mesh.position.x += Math.cos(state.yaw) * 3.8 * side;
@@ -1513,47 +1977,54 @@
           showDmgPop('闪避!', '#38bdf8', '50%', '42%'); toast(`被【${activeGhostEntity.ev.name}】灵巧侧闪躲开了攻击！`);
           return;
         }
-        const dmg = 12 + state.stats.power * 5 + RANKS.indexOf(g.rank) * 10;
-        const prevPct = activeGhostEntity.hp / activeGhostEntity.maxHp;
-        if (prevPct > 0.15 && activeGhostEntity.hp - dmg <= 0) {
-          activeGhostEntity.hp = Math.max(1, Math.round(activeGhostEntity.maxHp * 0.15));
-          toast(`已留残血 15%！按 [E] 可契约，再补一击 [F] 斩杀！`);
-        } else {
-          activeGhostEntity.hp -= dmg;
-        }
-        activeGhostEntity.stunTimer = 0.4;
+        const dmg = Math.round((12 + state.stats.power * 5 + RANKS.indexOf(g.rank) * 10)*[.95,.85,1.35,1,1.1,1.45][style]*(1+(hasGod(0)?.2:0)+(hasGod(6)?.15:0)));
+        activeGhostEntity.hp = Math.max(0,activeGhostEntity.hp-dmg);
+        activeGhostEntity.stunTimer = Math.max(activeGhostEntity.stunTimer,[.25,.9,.2,1.1,.3,.55][style]+(hasGod(4)?.25:0));
+        if(style===4||hasGod(2))state.hp=Math.min(state.maxHp,state.hp+dmg*.2);
+        if(hasGod(1))state.san=Math.min(100,state.san+3);
+        if(hasGod(3))state.hardenTimer=Math.max(state.hardenTimer,.25);
+        possessionImpact(activeGhostEntity.mesh.position,style);
         state.hitstopTimer = 0.035;
         state.ghostFlashTimer = 0.14;
-        slashTimer = 0.22; slashArc.material.color.setHex(g.color);
+        slashTimer = 0;
         const kbDir = activeGhostEntity.mesh.position.clone().sub(state.playerPos).setY(0).normalize();
-        activeGhostEntity.mesh.position.addScaledVector(kbDir, 1.35);
+        activeGhostEntity.mesh.position.addScaledVector(kbDir, [0,-1.2,.5,0,-.4,1.6][style]);
         resolveObstacles(activeGhostEntity.mesh.position, 0.55);
         showDmgPop(`-${dmg}`, g.hex, `${46 + Math.random()*8}%`, `${40 + Math.random()*8}%`);
         playSpatialSound(110, 0.24, activeGhostEntity.mesh.position, 0.34);
         document.body.classList.remove('shaking'); void document.body.offsetWidth; document.body.classList.add('shaking');
         if (!state.isDay) {
           const atkCorr = Math.max(3, Math.round(6 * Math.max(0.55, 1 - state.stats.calm * 0.06)));
-          state.corruption = Math.min(100, state.corruption + atkCorr);
+          state.corruption = Math.min(100, state.corruption + (mastered(g)?0:atkCorr));
           if (state.corruption >= 100) { endGame('鬼复苏失控', '频繁动用鬼击导致体内厉鬼彻底复苏，将你吞噬。'); return; }
         }
         updateGhostLabel(activeGhostEntity);
         flash(g.hex + '44');
         if (activeGhostEntity.hp <= 0) {
-          const ev = activeGhostEntity.ev;
-          state.resolvedEvents.push(ev.id);
-          spawnSkillFX(ev.color, activeGhostEntity.mesh.position, true);
-          scene.remove(activeGhostEntity.mesh); activeGhostEntity = null; clearProjectiles();
-          rebuildEventMarkers(); state.san = Math.min(100, state.san + 10);
-          grantExp(65 + RANKS.indexOf(ev.rank) * 35);
-          toast(`斩杀 ${ev.rank}级【${ev.name}】！快回御鬼局归档！`);
+          defeatGhost(activeGhostEntity);
         } else {
           toast(`鬼击 -${dmg}（剩余 ${Math.round(activeGhostEntity.hp / activeGhostEntity.maxHp * 100)}%）`);
         }
-        publishSharedProgress();
         updateHUD();
       }
 
+      function defeatGhost(target){
+        if(!target||!activeGhostEntities.includes(target)||target.hp>0)return;
+          const ev = target.ev;
+          state.resolvedEvents.push(ev.id); publishSharedProgress();
+          if(ev.isEvilGod){if(!state.trialWorlds.includes(state.world))state.trialWorlds.push(state.world);if(!state.evilGodDefeated.includes(ev.id))state.evilGodDefeated.push(ev.id);toast(`邪神讨伐 ${state.evilGodDefeated.length}/7！`);}
+          if(target.domainMesh)scene.remove(target.domainMesh);
+          spawnSkillFX(ev.color, target.mesh.position, true);
+          scene.remove(target.mesh); activeGhostEntities.splice(activeGhostEntities.indexOf(target),1); if(activeGhostEntity===target)activeGhostEntity=null;
+          rebuildEventMarkers(); state.san = Math.min(100, state.san + 10);
+          grantExp(65 + RANKS.indexOf(ev.rank) * 35);
+          toast(ev.isEvilGod ? `已击败邪神【${ev.name}】！七邪神进度 ${state.evilGodDefeated.length}/7` : `斩杀 ${ev.rank}级【${ev.name}】！快回御鬼局归档！`);
+          if(ev.isEvilGod){openDialog("力量继承",ev.name,godPowers[SEVEN_EVIL_GODS.findIndex(e=>e.id===ev.id)]+"。本地图试炼已关闭，请前往其他地图并清理全部诡异后开启下一场试炼。",[{label:"接受力量",action:()=>{}}]);}
+          if(state.evilGodDefeated.length>=7){document.getElementById("dialog-modal").classList.add("hidden");state.paused=false;endGame('七邪神尽灭 · 通关！','你击败了无间终焉界的七尊邪神，阴阳两界重归平衡！',true);}
+      }
+      function resolveDefeatedGhosts(){for(const target of [...activeGhostEntities])if(target.hp<=0)defeatGhost(target);}
       function useSkill() {
+        if(!state.running||state.paused||state.gameOver)return;
         if (state.contracted.length === 0) { toast('凡人无法使用鬼技'); return; }
         if (state.skillCd > 0) { toast(`鬼技冷却中 (${state.skillCd.toFixed(1)}s)`); return; }
         const g = state.contracted[state.activeGhostIdx] || state.contracted[0];
@@ -1561,78 +2032,27 @@
         if (g.usesLeft > 0) g.usesLeft--;
 
         state.skillCd = 6.0;
-        spawnSkillFX(g.color, state.playerPos, true);
+        train(g,3); auraTime=4; spawnSkillFX(0xff183b, state.playerPos, true);
         Sound.skillFx();
         const calmMult = Math.max(0.55, 1 - state.stats.calm * 0.06);
         const rawSkillCorr = 14 + state.skillHeat * 6;
         const skillCorr = Math.max(8, Math.round(rawSkillCorr * calmMult));
-        state.corruption = Math.min(100, state.corruption + skillCorr);
+        state.corruption = Math.min(100, state.corruption + (mastered(g)?0:skillCorr));
         state.skillHeat = Math.min(4, state.skillHeat + 1);
         state.skillHeatTimer = 18; // 18秒内再次动用鬼技会叠加复苏惩罚
         if (state.skillHeat >= 2) toast(`⚠ 频繁动用鬼技！复苏 +${skillCorr}%（过载 ×${state.skillHeat}）`);
         if (state.corruption >= 100) { endGame('鬼复苏失控', '过度频繁催动鬼技，体内厉鬼彻底复苏反噬！'); return; }
         flash(g.hex + '55');
 
-        const sk = g.skill;
-        if (sk === '纸人分身') {
-          state.stealthTimer = 4.2;
-          toast('施展「分身」：幻化纸人吸引仇恨，隐身 4 秒！');
-        } else if (sk === '全身硬化') {
-          state.hardenTimer = 4.0;
-          toast('施展「全身硬化」：4 秒内免疫所有伤害与突脸！');
-        } else if (sk === '阴血治疗') {
-          state.hp = Math.min(state.maxHp, state.hp + 35);
-          state.san = Math.min(100, state.san + 10);
-          toast('施展「治疗」：魂魄 +35，理智 +10！');
-        } else if (sk === '黑丝线束缚') {
-          if (activeGhostEntity) { activeGhostEntity.stunTimer = 4.5; }
-          toast(`施展「黑丝线束缚」：定身诡异 4.5 秒！（剩余 ${g.usesLeft}/3 次）`);
-        } else if (sk === '阴棺镇压') {
-          if (activeGhostEntity) {
-            activeGhostEntity.stunTimer = 3.0;
-            activeGhostEntity.hp = Math.max(1, activeGhostEntity.hp - 65);
-            updateGhostLabel(activeGhostEntity);
-            toast('施展「阴棺镇压」：古棺砸落重创 -65 并定身 3 秒！');
-          } else toast('附近无诡异可镇压');
-        } else if (sk === '剥皮换影') {
-          state.hardenTimer = 4.0;
-          state.san = Math.min(100, state.san + 12);
-          toast('施展「剥皮换影」：4 秒免伤并恢复 12 点理智！');
-        } else if (sk === '时间暂停') {
-          state.timeStopTimer = 4.5;
-          toast('【概念技】时间暂停！诡异与弹丸冻结 4.5 秒！');
-        } else if (sk === '瞬间移动') {
-          const dir = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
-          state.playerPos.addScaledVector(dir, 12); resolveObstacles(state.playerPos, 0.55);
-          state.stealthTimer = 2.5;
-          toast('【概念技】瞬间移动！闪现 12 米并短暂隐身！');
-        } else if (sk === '吞噬诡异') {
-          if (activeGhostEntity) {
-            const take = Math.round(activeGhostEntity.maxHp * 0.4);
-            activeGhostEntity.hp = Math.max(1, activeGhostEntity.hp - take);
-            state.hp = Math.min(state.maxHp, state.hp + Math.round(take * 0.5));
-            updateGhostLabel(activeGhostEntity);
-            toast(`【概念技】吞噬诡异 -${take} 血量转化为自身魂魄！`);
-          } else toast('附近无诡异可吞噬');
-        } else if (sk === '联系过去的我') {
-          const snap = state.history[0];
-          if (snap) {
-            state.hp = Math.max(state.hp, snap.hp);
-            state.san = Math.max(state.san, snap.san);
-            state.corruption = Math.min(state.corruption, snap.corruption);
-            toast('【概念技·重启】联系过去的我！已回溯至 6 秒前的巅峰状态！');
-          } else {
-            state.hp = Math.min(state.maxHp, state.hp + 25);
-            toast('【联系过去的我】时间锚点尚浅，恢复 25 魂魄！');
-          }
-        }
-        updateHUD();
+        const skillList = g.skillSet && g.skillSet.length ? g.skillSet : makeGhostSkillSet({id:g.evId||g.name,idx:0,name:g.name,rank:g.rank});
+        const sk = skillList[state.selectedSkillSlot] || skillList[0];
+        castPose(2,sk.effectType||0); spawnSkillFX(g.color,activeGhostEntity?.mesh.position||state.playerPos,true,(sk.effectType||0)%6); applyUniqueSkillEffect(sk,'player',g,activeGhostEntity);resolveDefeatedGhosts();updateHUD();
       }
 
       function performDodge() {
         if (state.controlledTimer > 0) { breakControl(); return; }
         if (state.dodgeCd > 0 || !state.running || state.paused) return;
-        state.dodgeTimer = 0.48; state.dodgeCd = 1.5;
+        castPose(6); state.dodgeTimer = 0.48; state.dodgeCd = 0.5;
         const kf = (state.keys['w'] || state.keys['arrowup'] ? 1 : 0) - (state.keys['s'] || state.keys['arrowdown'] ? 1 : 0);
         const kr = (state.keys['d'] || state.keys['arrowright'] ? 1 : 0) - (state.keys['a'] || state.keys['arrowleft'] ? 1 : 0);
         const fwd = Math.max(-1, Math.min(1, kf + state.joy.y));
@@ -1662,6 +2082,27 @@
           const dx = pos.x - cx, dz = pos.z - cz, ds = dx * dx + dz * dz;
           if (ds < rad * rad) { const d = Math.sqrt(ds) || 0.001; pos.x += (dx / d) * (rad - d); pos.z += (dz / d) * (rad - d); }
         }
+      }
+
+      function handlePlayerDeath(reason) {
+        if (state.gameOver) return;
+        state.lives = Math.max(0, (state.lives ?? 3) - 1);
+        state.hp = state.maxHp;
+        state.san = Math.max(35, state.san);
+        state.controlledTimer = 0; elControlUI.classList.remove('show');
+        state.counterTimer = 0; state.dodgeTimer = 0;
+        clearProjectiles();
+        if (state.lives <= 0) {
+          updateHUD();
+          endGame('三次重生已用尽', `你已阵亡三次。最后一次死于：${reason}。游戏结束！`);
+          return;
+        }
+        // 重生不丢失任何已契约诡异、道具、等级或进度。
+        state.playerPos.set(0, 1.72, state.world === 'human' ? 7 : 18);
+        state.yaw = 0; state.pitch = 0; state.lockOn = false;
+        if (activeGhostEntity) activeGhostEntity.attackCd = Math.max(activeGhostEntity.attackCd, 2.5);
+        toast(`你被诡异击败！消耗 1 次重生机会，剩余 ${state.lives} 次；已契约诡异不会掉落。`);
+        updateHUD();
       }
 
       function endGame(title, desc, win = false) {
@@ -1700,7 +2141,7 @@
         document.getElementById('p-id').textContent = state.contracted.length === 0 ? '凡人' : '驭鬼者';
         document.getElementById('p-lv').textContent = `Lv.${state.lv}`;
         document.getElementById('p-sp').textContent = state.sp;
-        document.getElementById('p-reported').textContent = `${HUMAN_EVENTS.filter(ev => state.reportedEvents.includes(ev.id)).length}/${HUMAN_EVENTS.length}`;
+        document.getElementById('p-reported').textContent = `${BUREAU_MAP_MISSIONS.filter(ev => state.reportedEvents.includes(ev.id)).length}/${BUREAU_MAP_MISSIONS.length}`;
         const items = [
           { k: 'vitality', n: '魂魄体魄', d: `上限 ${state.maxHp}` },
           { k: 'power', n: '御鬼之力', d: `鬼击加成 +${state.stats.power * 5}` },
@@ -1718,20 +2159,21 @@
 
       let dexFilter = 'all';
       function renderDex() {
-        let list = HUNDRED_GHOSTS;
+        let list = [...HUNDRED_GHOSTS, ...SEVEN_EVIL_GODS.map((ev,i)=>({...ev,idx:100+i,worldId:'void',worldName:'无间·终焉界'}))];
         if (dexFilter === 'SSS') list = list.filter(ev => ev.rank === 'SSS');
         else if (dexFilter === 'world') list = list.filter(ev => ev.worldId === state.world);
         else if (dexFilter === 'contracted') list = list.filter(ev => state.contracted.some(g => g.name === ev.name));
-        document.getElementById('dex-grid').innerHTML = list.map(ev => {
+        document.getElementById('dex-grid').innerHTML = list.map((ev,dexIndex) => {
           const con = state.contracted.some(g => g.name === ev.name);
+          const skills = makeGhostSkillSet(ev);
+          const baseSkill = { name: ev.skill, desc: ev.desc || '诡异的专属能力，可在战斗中主动或被动发动。' };
+          const allSkills = skills; const owned=state.contracted.find(g=>g.name===ev.name);
           return `<div class="bg-black/50 rounded-xl p-2.5 border ${ev.rank==='SSS'?'border-yellow-400/70':'border-stone-700'}">
-            <div class="flex justify-between text-[10px]">
-              <span style="color:${RANK_COLORS[ev.rank]}" class="font-bold">#${ev.idx + 1} · ${ev.rank}级</span>
-              <span class="text-stone-400">${con ? '已契约' : ev.worldName.split('·')[0]}</span>
-            </div>
-            <div class="text-xs font-bold text-stone-100 mt-0.5">${ev.name}</div>
-            <div class="text-[10px] text-amber-300 mt-0.5">技：${ev.skill}</div>
-            <div class="text-[9px] text-stone-400 leading-tight">${ev.desc}</div>
+            <div class="flex justify-between text-[10px]"><span style="color:${RANK_COLORS[ev.rank]}" class="font-bold">#${ev.idx + 1} · ${ev.rank}级</span><span class="text-stone-400">${con ? '已契约' : ev.worldName.split('·')[0]}</span></div>
+            <div class="text-xs font-bold text-stone-100 mt-0.5">${ev.name}${owned?` · 熟练 Lv.${masterLevel(owned)}${mastered(owned)?" · 永不复苏":""}`:""}</div>
+            <div class="mt-2 text-[10px] font-bold text-amber-300">技能图鉴（${allSkills.length}）</div>
+            ${allSkills.map((sk,i)=>`<div class="mt-1 rounded-md bg-stone-900/80 p-1.5"><div class="text-[10px] text-sky-200 font-bold">${i+1}. ${sk.name}</div><div class="text-[9px] text-stone-300 leading-snug mt-0.5">${sk.desc || '释放专属诡异能力，对目标造成对应效果。'}</div></div>`).join('')}
+            ${ev.isEvilGod ? '<div class="text-[9px] text-red-300 mt-1">邪神不可契约 · 50%血量解锁10技 · 30%解锁15技</div>' : ''}
           </div>`;
         }).join('') || '<div class="col-span-full text-center text-stone-400 py-8 text-xs">当前分类下暂无诡异</div>';
       }
@@ -1741,7 +2183,7 @@
         renderDex();
       }));
 
-      // 视角控制（整个上半屏）
+      // 视角控制（下移并扩大，HUD按钮优先）
       const lookZone = document.getElementById('look-zone');
       let lookId = null, lx = 0, ly = 0;
       lookZone.addEventListener('pointerdown', e => { if (!state.running || state.paused || state.gameOver) return; Sound.init(); lookId = e.pointerId; lx = e.clientX; ly = e.clientY; lookZone.setPointerCapture(e.pointerId); });
@@ -1809,6 +2251,13 @@
       bindActionBtn('btn-interact', tryInteract);
       bindActionBtn('btn-kill', performGhostAttack);
       bindActionBtn('btn-skill', useSkill);
+      bindActionBtn('btn-skill-switch', () => {
+        state.selectedSkillSlot = state.selectedSkillSlot ? 0 : 1;
+        const label = document.getElementById('skill-slot-label');
+        if (label) label.textContent = state.selectedSkillSlot ? '2/2' : '1/2';
+        const ghost = state.contracted[state.activeGhostIdx] || state.contracted[0];
+        toast(ghost ? `已切换：${state.selectedSkillSlot ? (ghost.skill2 || '第二鬼技') : ghost.skill}（按 Q 施放）` : '尚未契约鬼灵');
+      });
       document.getElementById('btn-item-pill').addEventListener('click', () => { if (state.items.pill > 0) { state.items.pill--; state.corruption = Math.max(0, state.corruption - 30); state.san = Math.min(100, state.san + 15); updateHUD(); } });
       document.getElementById('btn-item-incense').addEventListener('click', () => { if (state.items.incense > 0) { state.items.incense--; state.incenseTimer = 12; updateHUD(); } });
       document.getElementById('btn-panel').addEventListener('click', () => { state.paused = true; renderPanel(); document.getElementById('panel-modal').classList.remove('hidden'); });
@@ -1819,12 +2268,19 @@
       document.getElementById('btn-fullscreen').addEventListener('click', () => { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (_) {} });
       document.getElementById('btn-force-play').addEventListener('click', () => { document.getElementById('portrait-warn').style.display = 'none'; });
 
+      bindActionBtn('btn-counter', performCounter);
+      document.getElementById('btn-pause').addEventListener('click',()=>{if(!state.running||state.gameOver)return;state.paused=true;document.getElementById('test-pause-modal').classList.remove('hidden');});
+      document.getElementById('test-save').addEventListener('click',saveTestGame);
+      document.getElementById('test-load').addEventListener('click',loadTestGame);
+      document.getElementById('test-resume').addEventListener('click',()=>{document.getElementById('test-pause-modal').classList.add('hidden');state.paused=false;});
+      window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')performCounter();});
+
       function startGame() {
         Sound.init();
         try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (_) {}
         state.running = true; state.paused = false; state.gameOver = false;
-        state.world = 'human'; state.isDay = true; scene.background.setHex(0x7b96b8); scene.fog.color.setHex(0x8da6c7); scene.fog.density = 0.012; hemiLight.intensity = 1.55; ambientDay.intensity = 0.45; handLight.intensity = 0.4; state.hp = 100; state.maxHp = 100; state.san = 100; state.corruption = 0;
-        state.talismanCount = 0;
+        state.world = 'human'; state.lives = 3; state.touchPromptId = null; state.isDay = true; scene.background.setHex(0x7b96b8); scene.fog.color.setHex(0x8da6c7); scene.fog.density = 0.012; hemiLight.intensity = 1.55; ambientDay.intensity = 0.45; handLight.intensity = 0.4; state.hp = 100; state.maxHp = 100; state.san = 100; state.corruption = 0;
+        realmTime=0; realmCooldown=0; auraTime=0; state.talismanCount = 0;
         state.contracted = [{
           evId: 'starter_e', name: '哭泣纸童', rank: 'E',
           color: 0x38bdf8, hex: '#38bdf8', skill: '纸人分身',
@@ -1832,11 +2288,11 @@
           usesLeft: -1
         }];
         state.activeGhostIdx = 0;
-        state.resolvedEvents = []; state.reportedEvents = [];
+        state.resolvedEvents = []; state.reportedEvents = []; state.evilGodDefeated=[]; state.trialWorlds=[]; state.dungeonEvents=[];
         state.controlledTimer = 0; elControlUI.classList.remove('show');
         state.lv = 1; state.exp = 0; state.sp = 0; state.stats = { vitality: 1, power: 1, calm: 1, dodge: 1 };
         state.playerPos.set(0, 1.72, 7.0); state.yaw = 0; state.pitch = 0;
-        if (activeGhostEntity) { scene.remove(activeGhostEntity.mesh); activeGhostEntity = null; }
+        activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; activeGhostEntity = null;
         clearProjectiles(); rebuildEventMarkers();
         document.getElementById('start-screen').classList.add('hidden');
         document.getElementById('end-screen').classList.add('hidden');
@@ -1845,7 +2301,22 @@
         document.getElementById('look-zone').classList.remove('hidden');
         updateHUD();
       }
+      // 暴露启动入口，兼容部分 Android 文件查看器对事件绑定的兼容问题
+      window.__startYuguiluGame = () => {
+        startGame();
+        const menu = document.getElementById('main-menu');
+        if (menu) menu.style.display = 'none';
+      };
       document.getElementById('btn-start').addEventListener('click', startGame);
+      const mainMenuStart = document.getElementById('main-menu-start');
+      if (mainMenuStart) {
+        mainMenuStart.addEventListener('click', () => window.__startYuguiluGame());
+        mainMenuStart.addEventListener('pointerup', (event) => {
+          event.preventDefault();
+          window.__startYuguiluGame();
+        });
+      }
+
       document.getElementById('btn-restart').addEventListener('click', startGame);
 
       window.addEventListener('resize', () => {
@@ -1869,13 +2340,13 @@
       function enterWorld(wid, px = 0, pz = 12) {
         const wo = WORLD_MAP[wid] || WORLDS[0];
         state.world = wo.id;
-        if (activeGhostEntity) { scene.remove(activeGhostEntity.mesh); activeGhostEntity = null; clearProjectiles(); }
+        activeGhostEntities.forEach(g=>{scene.remove(g.mesh);if(g.domainMesh)scene.remove(g.domainMesh);}); activeGhostEntities.length=0; activeGhostEntity = null; clearProjectiles();
         state.playerPos.set(px, 1.72, pz);
         const bg = (wo.id === 'human' && state.isDay) ? wo.dayBg : wo.nightBg;
         scene.background.setHex(bg);
         scene.fog.color.setHex(bg);
         scene.fog.density = (wo.id === 'human' && state.isDay) ? 0.012 : 0.028;
-        floorMat.map = makeFloorTex(wo.floor);
+        floorMat.map = makeFloorTex(wo.floor); floorMat.bumpMap=stonePair(wo.floor).bump;
         floorMat.needsUpdate = true;
         rebuildEventMarkers();
         flash(wo.col + '55');
@@ -1946,39 +2417,54 @@
       function sendNet(data) {
         if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
       }
+      // The existing room server accepts ev/gv numeric keys for HP.
+      // Use reserved ev100+ keys for extra maps. Trials and rewards stay local.
+      const hpKeys = new Map(WORLDS.flatMap((w,i)=>getWorldEvents(w.id).map((e,j)=>
+        [e.id, e.id.startsWith('w_') ? 'ev'+(100+i*10+j) : e.id])));
+      let sharedGhostHp = Object.create(null), lastSharedPublish = 0;
       function publishSharedProgress() {
-        if (!netReady) return;
-        if (activeGhostEntity) sharedGhostHp[activeGhostEntity.ev.id] = activeGhostEntity.hp;
-        sendNet({ type: 'shared-progress', data: {
-          resolvedEvents: state.resolvedEvents,
-          reportedEvents: state.reportedEvents,
-          ghostHp: sharedGhostHp
+        if(!netReady) return;
+        const ghostHp = {};
+        for(const g of activeGhostEntities) {
+          const key=hpKeys.get(g.ev.id);
+          if(key && g.hp>0 && g.hp<g.maxHp) ghostHp[key]=g.hp;
+        }
+        sendNet({type:'shared-progress',data:{
+          resolvedEvents:state.resolvedEvents.filter(id=>hpKeys.has(id)),
+          reportedEvents:state.reportedEvents.filter(id=>hpKeys.has(id)),ghostHp
         }});
       }
       function applySharedProgress(data) {
-        if (!data || typeof data !== 'object') return;
-        const merge = (local, incoming) => [...new Set([...(Array.isArray(local) ? local : []), ...(Array.isArray(incoming) ? incoming : [])])];
-        state.resolvedEvents = merge(state.resolvedEvents, data.resolvedEvents);
-        state.reportedEvents = merge(state.reportedEvents, data.reportedEvents);
-        if (data.ghostHp && typeof data.ghostHp === 'object') {
-          Object.entries(data.ghostHp).forEach(([id, hp]) => { if (/^(ev|gv)\d{1,3}$/.test(id) && Number.isFinite(Number(hp))) sharedGhostHp[id] = Number(hp); });
+        if(!data || !netReady) return;
+        let changed=false;
+        for(const field of ['resolvedEvents','reportedEvents']){
+          if(!Array.isArray(data[field])) continue;
+          for(const id of data[field]) if(hpKeys.has(id)&&!state[field].includes(id)){
+            state[field].push(id); changed=true;
+          }
         }
-        if (activeGhostEntity && state.resolvedEvents.includes(activeGhostEntity.ev.id)) {
-          scene.remove(activeGhostEntity.mesh); activeGhostEntity = null; clearProjectiles();
-        } else if (activeGhostEntity && Number.isFinite(sharedGhostHp[activeGhostEntity.ev.id])) {
-          activeGhostEntity.hp = Math.min(activeGhostEntity.hp, sharedGhostHp[activeGhostEntity.ev.id]);
-          if (activeGhostEntity.hp <= 0) {
-            state.resolvedEvents = merge(state.resolvedEvents, [activeGhostEntity.ev.id]);
-            scene.remove(activeGhostEntity.mesh); activeGhostEntity = null; clearProjectiles();
-          } else updateGhostLabel(activeGhostEntity);
+        for(const key of hpKeys.values()){
+          const hp=data.ghostHp?.[key];
+          if(Number.isFinite(hp)&&hp>0) sharedGhostHp[key]=hp;
         }
-        rebuildEventMarkers(); updateHUD();
+        for(const g of [...activeGhostEntities]){
+          const id=g.ev.id;
+          if(!hpKeys.has(id)) continue;
+          if(state.resolvedEvents.includes(id)){
+            scene.remove(g.mesh);
+            if(g.domainMesh) scene.remove(g.domainMesh);
+            activeGhostEntities.splice(activeGhostEntities.indexOf(g),1);
+            if(activeGhostEntity===g) activeGhostEntity=activeGhostEntities[0]||null;
+            changed=true;
+          }else if(sharedGhostHp[hpKeys.get(id)]<g.hp){
+            g.hp=sharedGhostHp[hpKeys.get(id)]; updateGhostLabel(g); changed=true;
+          }
+        }
+        if(changed){rebuildEventMarkers(); updateHUD();}
       }
-
       function handleNetMessage(d) {
-        if (!d) return;
-        if (d.type === 'shared-progress') { applySharedProgress(d.data); return; }
-        if (d.id === myPeerId) return;
+        if(d?.type==='shared-progress'){applySharedProgress(d.data);return;}
+        if (!d || d.id === myPeerId) return;
         if (d.type === 'peer-left') { removePeer(d.id); return; }
         if (d.type === 'peer' || d.type === 'state') {
           if (!Number.isFinite(d.x) || !Number.isFinite(d.z)) return;
@@ -1994,6 +2480,7 @@
         if (!code || !/^[-A-Z0-9]{4,6}$/i.test(code)) { toast('请输入 4-6 位英数字房间号'); return; }
         if (!window.WebSocket) { toast('当前浏览器不支持 WebSocket'); return; }
         roomCode = code.toUpperCase();
+        sharedGhostHp=Object.create(null);
         if (socket) { try { socket.close(); } catch (_) {} }
         netReady = false;
         // 游戏网页与联机服务部署在同一个网址；HTTPS 页面自动使用安全 WSS。
@@ -2002,7 +2489,9 @@
         coopStatus.textContent = '正在连接联机服务器…';
         try {
           socket = new WebSocket(wsUrl);
+          const eventSocket=socket;
           socket.addEventListener('open', () => {
+            if(eventSocket!==socket) return;
             netReady = true;
             sendNet({ type: 'join', room: roomCode, id: myPeerId });
             document.getElementById('room-code-display').textContent = roomCode;
@@ -2011,14 +2500,17 @@
             updatePeerCount();
           });
           socket.addEventListener('message', (event) => {
+            if(eventSocket!==socket) return;
             try { handleNetMessage(JSON.parse(event.data)); } catch (_) {}
           });
           socket.addEventListener('close', () => {
+            if(eventSocket!==socket) return;
             netReady = false;
             Object.keys(peerMeshes).forEach(removePeer);
             coopStatus.textContent = '联机已断开 · 请重新加入房间';
           });
           socket.addEventListener('error', () => {
+            if(eventSocket!==socket) return;
             netReady = false;
             coopStatus.textContent = '连接失败 · 请确认服务器已部署并使用服务器网址打开游戏';
             toast('联机服务器连接失败，请检查服务器是否已启动');
@@ -2029,11 +2521,10 @@
       document.getElementById('btn-close-coop').addEventListener('click', () => { state.paused = false; document.getElementById('coop-modal').classList.add('hidden'); });
       document.getElementById('btn-create-room').addEventListener('click', () => joinRoom(String(Math.floor(100000 + Math.random() * 900000))));
       document.getElementById('btn-join-room').addEventListener('click', () => joinRoom(document.getElementById('room-input').value.trim()));
-      let lastSharedPublish = 0;
       setInterval(() => {
         if (socket && socket.readyState === WebSocket.OPEN && state.running) {
+          if(Date.now()-lastSharedPublish>=1000){lastSharedPublish=Date.now();publishSharedProgress();}
           sendNet({ type: 'state', id: myPeerId, x: state.playerPos.x, z: state.playerPos.z, yaw: state.yaw, world: state.world });
-          if (Date.now() - lastSharedPublish > 1000) { lastSharedPublish = Date.now(); publishSharedProgress(); }
         }
         const cutoff = Date.now() - 10000;
         Object.keys(peerLastSeen).forEach(id => { if (peerLastSeen[id] < cutoff) removePeer(id); });
@@ -2041,9 +2532,33 @@
       window.addEventListener('beforeunload', () => { try { if (socket) socket.close(); } catch (_) {} });
 
       // ==================== 主循环 ====================
-      let lastTime = performance.now();
+      // Mobile visual quality and procedural weather (no additional downloads).
+      const qualityButton=document.createElement('button'); qualityButton.className='panel-glass rounded-xl px-2 h-8 text-xs text-amber-200';
+      document.getElementById('btn-fullscreen').after(qualityButton);
+      let quality=1,fpsTarget=60;try{quality=Math.max(0,Math.min(3,Number(localStorage.getItem('yuguilu_graphics_v2')??1)||0));fpsTarget=localStorage.getItem('yuguilu_fps_v2')==='30'?30:60;}catch(_){}
+      quality=Math.round(quality);const qualityNames=['流畅','均衡','高清','极致'];
+      const fpsBtn=document.createElement('button');fpsBtn.className=qualityButton.className;qualityButton.after(fpsBtn);fpsBtn.textContent=fpsTarget+'帧';fpsBtn.onclick=()=>{fpsTarget=fpsTarget===60?30:60;fpsBtn.textContent=fpsTarget+'帧';try{localStorage.setItem('yuguilu_fps_v2',String(fpsTarget));}catch(_){}};
+      const glyphs={'btn-counter':'盾','btn-dodge':'疾','btn-talk':'言','btn-lock':'◎','btn-skill':'印','btn-skill-switch':'⇄','btn-kill':'爪','btn-realm':'域','btn-interact':'符'};Object.entries(glyphs).forEach(([id,g])=>{const el=document.getElementById(id);if(el)el.dataset.glyph=g;});
+      const rainN=900,rainArray=new Float32Array(rainN*6);for(let i=0;i<rainN;i++){let j=i*6;rainArray[j]=(Math.random()-.5)*34;rainArray[j+1]=Math.random()*14;rainArray[j+2]=(Math.random()-.5)*34;}
+      const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainArray,3));const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xa2c0df,transparent:true,opacity:.25,depthWrite:false}));rain.frustumCulled=false;scene.add(rain);
+      const lanternLights=[];for(const [x,z] of [[-14,10],[-14,-10],[0,-27],[25,-12]]){const l=new THREE.PointLight(0xff3218,1.5,14,2);l.position.set(x,3,z);scene.add(l);lanternLights.push(l);}
+      const moonTexCanvas=canvasArt(256),mx=moonTexCanvas.getContext('2d');const mg=mx.createRadialGradient(128,128,0,128,128,122);mg.addColorStop(0,'#f4f3df');mg.addColorStop(.87,'#d1e0f2');mg.addColorStop(1,'#9ab0d8');mx.fillStyle=mg;mx.fillRect(0,0,256,256);for(let k=0;k<75;k++){let x=Math.random()*256,y=Math.random()*256,r=3+Math.random()*22;mx.fillStyle='rgba(62,79,112,.10)';mx.beginPath();mx.arc(x,y,r,0,Math.PI*2);mx.fill();}mx.globalCompositeOperation='destination-in';mx.fillStyle='white';mx.beginPath();mx.arc(128,128,122,0,Math.PI*2);mx.fill();const moonTex=new THREE.CanvasTexture(moonTexCanvas);const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:moonTex,transparent:true,fog:false,depthWrite:false}));moon.scale.set(9,9,1);moon.position.set(-48,39,-70);scene.add(moon);
+      const mist=new THREE.Group();scene.add(mist);for(let i=0;i<20;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:0x9ba6c5,transparent:true,opacity:.10,depthWrite:false}));sp.scale.set(9+i%3*4,2.5+i%4*.25,1);mist.add(sp);}
+      function setQuality(){const dpr=[.75,1,1.35,1.7][quality];renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,dpr));renderer.shadowMap.enabled=quality>=2;renderer.setSize(innerWidth,innerHeight);rainGeo.setDrawRange(0,[180,520,1100,1800][quality]);qualityButton.textContent='画质·'+qualityNames[quality];scene.traverse(o=>{if(o.isMesh&&o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);}});try{localStorage.setItem('yuguilu_graphics_v2',String(quality));}catch(_){}}
+      qualityButton.onclick=()=>{quality=(quality+1)%4;setQuality();};setQuality();
+      const mistTint=new THREE.Color(0x7d8298);let visualWorld='';function visualWeather(dt,now){const human=state.world==='human',day=human&&state.isDay,wo=WORLD_MAP[state.world]||WORLDS[0];rain.visible=human&&!day;moon.visible=human&&!day;skyline.visible=human;
+        if(visualWorld!==state.world){visualWorld=state.world;for(const l of lanternLights)l.visible=false;}
+        lanternLights.forEach((l,i)=>{l.visible=human&&!day&&quality>=1;l.intensity=(quality===1?.9:1.65)+.15*Math.sin(now*.003+i);});
+        floorMat.roughness=day?.78:human?.35:.58;floorMat.envMapIntensity=day?.35:human?1.05:.5;floorMat.bumpScale=quality===0?.006:.018;
+        if(human){scene.background.setHex(day?0x77818a:0x090e1b);scene.fog.color.setHex(day?0x77818a:0x15192a);scene.fog.density=day?.014:.022;sunMoonLight.color.setHex(day?0xffe5bf:0xa7bfff);sunMoonLight.intensity=day?1.05:1.1;hemiLight.intensity=day?.95:.52;ambientDay.intensity=day?.29:.12;handLight.intensity=day?.48:1.1;}
+        else{scene.background.setHex(wo.nightBg);scene.fog.color.setHex(wo.nightBg);scene.fog.density=.024;hemiLight.intensity=.62;ambientDay.intensity=.15;sunMoonLight.intensity=.70;handLight.intensity=1.2;}
+        mist.visible=quality>0;for(let i=0;i<mist.children.length;i++){const m=mist.children[i],a=i*2.399,r=7+(i%5)*5;m.visible=i<[0,8,14,20][quality];m.position.set(camera.position.x+Math.cos(a+now*.00005)*r,.65+i%3*.38,camera.position.z+Math.sin(a+now*.00007)*r);m.material.color.setHex(human?0x9ba6c5:wo.nightBg).lerp(mistTint,.4);m.material.opacity=day?.055:.12;}
+        if(rain.visible){rain.position.set(camera.position.x,0,camera.position.z);for(let i=0;i<[90,260,550,900][quality];i++){let j=i*6;rainArray[j+1]-=dt*13;if(rainArray[j+1]<0)rainArray[j+1]=14;rainArray[j+3]=rainArray[j]-.09;rainArray[j+4]=rainArray[j+1]+.48;rainArray[j+5]=rainArray[j+2];}rainGeo.attributes.position.needsUpdate=true;}}
+
+      let lastTime = performance.now(), lastRender=0,lastHudPaint=0;
       function animate(now) {
         requestAnimationFrame(animate);
+        if(now-lastRender<(fpsTarget===30?31:15.5))return;lastRender=now;
         let rawDt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
         if (state.hitstopTimer > 0) {
@@ -2112,6 +2627,7 @@
         if (state.paused || state.gameOver) { renderer.render(scene, camera); return; }
 
         if (state.dodgeTimer > 0) state.dodgeTimer -= dt;
+        if(state.counterTimer>0)state.counterTimer-=dt; if(state.counterCooldown>0)state.counterCooldown-=dt;
         if (state.dodgeCd > 0) state.dodgeCd -= dt;
         if (state.attackCd > 0) {
           state.attackCd = Math.max(0, state.attackCd - dt);
@@ -2147,7 +2663,7 @@
             sunMoonLight.color.setHex(state.isDay ? 0xfff3d6 : 0x5c7399);
             handLight.intensity = state.isDay ? 0.35 : 3.4;
           }
-          toast(state.isDay ? '☀ 天亮了！S级以下诡异隐匿消失！' : '☾ 夜幕降临！所有诡异重新现身！');
+          toast(state.isDay ? '☀ 天亮了！所有诡异仍在场，但阳气压制使其攻击与速度下降。' : '☾ 夜幕降临！诡异恢复完整实力！');
         }
 
         // 记录 6 秒前状态供「联系过去的我」回溯
@@ -2164,7 +2680,7 @@
         // 复苏度规则：白天御鬼不会自然增加复苏（只有使用鬼技才会增加）；夜晚仅1只鬼失衡时加速上涨
         if (state.contracted.length >= 2) {
           state.corruption = Math.max(0, state.corruption - dt * 0.75);
-        } else if (state.contracted.length === 1 && !state.isDay && state.incenseTimer <= 0) {
+        } else if (state.contracted.length === 1 && !mastered(state.contracted[0]) && !state.isDay && state.incenseTimer <= 0) {
           state.corruption = Math.min(100, state.corruption + dt * 1.1);
           if (state.corruption >= 100) endGame('鬼复苏失控', '体内仅有一只鬼失衡复苏，将你彻底吞噬。');
         }
@@ -2201,7 +2717,7 @@
           playerAvatar.visible = true;
           playerAvatar.position.set(state.playerPos.x, 0, state.playerPos.z);
           playerAvatar.rotation.y = state.yaw;
-          const sw = Math.sin(state.bobPhase) * 0.45;
+          const isMoving=Math.abs(state.joy.x)+Math.abs(state.joy.y)>.05||state.keys.w||state.keys.a||state.keys.s||state.keys.d; const sw = isMoving?Math.sin(state.bobPhase)*.45:0;
           pLegL.rotation.x = sw; pLegR.rotation.x = -sw;
           pArmL.rotation.x = -sw * 0.8; pArmR.rotation.x = sw * 0.8;
           const backX = Math.sin(state.yaw) * 4.8;
@@ -2217,6 +2733,8 @@
         const inSafe = state.world === 'human' && Math.hypot(state.playerPos.x, state.playerPos.z) < 9.2;
         if (inSafe) { state.san = Math.min(100, state.san + dt * 2.2); }
 
+        const danger=activeGhostEntities.some(g=>Math.hypot(g.mesh.position.x-state.playerPos.x,g.mesh.position.z-state.playerPos.z)<16||g.ev.isEvilGod)||projectiles.length>0;
+        if(danger){safeSeconds=0;healingNotice=false;}else{safeSeconds+=dt;if(safeSeconds>=6&&state.hp<state.maxHp){if(!healingNotice){toast('已脱离危险 · 魂魄正在恢复');healingNotice=true;}state.hp=Math.min(state.maxHp,state.hp+state.maxHp*.025*dt);}}
         const warnEl = document.getElementById('ghost-world-warn');
         if (state.world === 'ghost' && getHighestRankIdx() < RANKS.indexOf('B')) {
           warnEl.classList.remove('hidden'); state.ghostWorldDeathTimer -= dt;
@@ -2224,44 +2742,42 @@
           if (state.ghostWorldDeathTimer <= 0) endGame('鬼界碾杀', '未契约 B 级以上诡异强入鬼界，被法则抹杀。');
         } else { warnEl.classList.add('hidden'); state.ghostWorldDeathTimer = 5.0; }
 
-        if (!activeGhostEntity) {
-          const list = getWorldEvents(state.world);
-          for (const ev of list) {
-            if (state.resolvedEvents.includes(ev.id)) continue;
-            if (Math.hypot(state.playerPos.x - ev.x, state.playerPos.z - ev.z) < 7.5) {
-              createGhostEntity(ev);
-              toast(`触发灵异事件！${ev.rank}级【${ev.name}】现身！`);
-              break;
-            }
-          }
-        } else {
-          const g = activeGhostEntity;
+        activeGhostEntity = activeGhostEntities.filter(g=>g.mesh.visible).sort((a,b)=>a.mesh.position.distanceTo(state.playerPos)-b.mesh.position.distanceTo(state.playerPos))[0] || null;
+        for (const g of [...activeGhostEntities]) {
           const isLowRank = ['E','D','C','B','A'].includes(g.ev.rank);
-          if (state.isDay && isLowRank) {
-            g.mesh.visible = false;
-            toast(`白天阳气盛，${g.ev.rank}级【${g.ev.name}】隐匿消失，夜晚才会出来！`);
-          } else {
-            g.mesh.visible = true;
-          }
-          g.phase += dt * 3; g.mesh.position.y = Math.sin(g.phase) * 0.16;
+          g.mesh.visible = true;
+          g.atk = Math.round((g.ev.isEvilGod ? 118 : RANK_ATK[g.ev.rank]) * (state.isDay ? 0.68 : 1));
+          if(g.ev.isEvilGod){const stage=g.hp/g.maxHp<=.3?3:g.hp/g.maxHp<=.5?2:1;if(stage!==g.bossStage){g.bossStage=stage;g.mesh.scale.setScalar(1+(stage-1)*.55);g.skillCd=1.5;g.stunTimer=1.5;spawnSkillFX(0xff0033,g.mesh.position,true);toast(`${g.ev.name} · 第${stage}阶段 · ${stage*5}鬼技`);}} g.phase += dt * 3; if(g.mesh.userData.artFigure)g.mesh.userData.artFigure.rotation.z=Math.sin(g.phase)*.045; g.mesh.position.y = Math.sin(g.phase) * 0.16;
+          if(g.domainMesh){g.domainMesh.position.set(g.mesh.position.x,.06,g.mesh.position.z);g.domainMesh.rotation.z+=dt*.22;g.domainMesh.material.opacity=.35+Math.sin(now*.003)*.12;const inside=g.mesh.position.distanceTo(state.playerPos)<6.1;if(inside){state.san=Math.max(0,state.san-dt*(g.domainLevel===1?1.0:1.7)*sanityFactor());if(g.domainLevel>=3&&state.dodgeTimer>0)state.dodgeTimer=0;}}
           if (g.stunTimer > 0) g.stunTimer -= dt;
-          else if (state.timeStopTimer > 0 || state.stealthTimer > 0 || (state.isDay && isLowRank)) { /* 冻结/隐身/白天隐匿 */ }
-          else if (!inSafe) {
+          else if (state.timeStopTimer > 0 || state.stealthTimer > 0) { /* 冻结/隐身 */ }
+          else if (!inSafe || g.ev.isEvilGod) {
             const dx = state.playerPos.x - g.mesh.position.x, dz = state.playerPos.z - g.mesh.position.z;
             const d = Math.hypot(dx, dz) || 1;
             if (d < 14) {
-              state.san = Math.max(0, state.san - dt * 0.9);
+              state.san = Math.max(0, state.san - dt * 0.9 * sanityFactor());
               if (state.san <= 0) endGame('理智归零', '长期直面诡异压迫，你的理智彻底崩溃。');
             }
             if (g.chargeTimer > 0) { g.chargeTimer -= dt; g.mesh.position.addScaledVector(g.chargeDir, 11.5 * dt); resolveObstacles(g.mesh.position, 0.55); }
-            else { g.mesh.position.x += (dx / d) * 3.0 * dt; g.mesh.position.z += (dz / d) * 3.0 * dt; }
+            else { const moveSpeed = g.ev.isEvilGod ? 4.1 : (state.isDay ? 2.1 : 3.0); g.mesh.position.x += (dx / d) * moveSpeed * dt; g.mesh.position.z += (dz / d) * moveSpeed * dt; }
             g.mesh.lookAt(state.playerPos.x, g.mesh.position.y, state.playerPos.z);
+            const anim=g.mesh.userData;anim.attackAnim=Math.max(0,(anim.attackAnim||0)-dt);const windup=anim.attackAnim>0?Math.sin(Math.PI*Math.min(1,anim.attackAnim/.55)):0;
+            (anim.artArms||[]).forEach((arm,i)=>{const side=i?1:-1;arm.rotation.x=-.6-.8*windup+Math.sin(g.phase+i)*.16;arm.rotation.z=-side*(.7+.45*windup);});
 
             g.skillCd -= dt;
             if (g.skillCd <= 0) {
-              g.skillCd = 4.2;
+              g.mesh.userData.attackAnim=.55;
+              g.skillCd = g.ev.isEvilGod ? 4.2-(g.bossStage-1)*.8 : 4.2;
+              flash('rgba(255,0,0,.42)');
               const roll = Math.random();
-              if (roll < 0.28) {
+              const enemySkill = (g.skillSet||[])[g.skillIndex++ % Math.max(1,g.ev.isEvilGod?g.bossStage*5:(g.skillSet||[]).length)];
+              if(enemySkill){
+                g.lastSkillName=enemySkill.name; spawnSkillFX(g.ev.color,g.mesh.position,true);
+                applyUniqueSkillEffect(enemySkill,'enemy',g,null);
+                if(state.controlledTimer>0) elControlUI.classList.add('show');
+              }
+
+              if (false && roll < 0.28) {
                 const fwd = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
                 const behind = Math.random() < 0.58; g.mesh.position.copy(state.playerPos).setY(0).addScaledVector(fwd, behind ? -2.9 : 3.1);
                 resolveObstacles(g.mesh.position, 0.55);
@@ -2282,14 +2798,17 @@
             }
 
             if (g.attackCd > 0) g.attackCd -= dt;
-            if (d < 2.0 && g.attackCd <= 0) {
-              g.attackCd = 1.9;
-              if (state.dodgeTimer > 0 || state.hardenTimer > 0) toast(state.hardenTimer > 0 ? '全身硬化免疫伤害！' : '闪避成功！');
+            if (d < (g.ev.isEvilGod?3.8:2.0) && g.attackCd <= 0) {
+              g.attackCd = 1.9; g.mesh.userData.attackAnim=.55;
+              flash('rgba(255,0,0,.48)');
+              if(state.counterTimer>0){g.stunTimer=.7;castPose(5);state.counterTimer=0;state.hp=Math.min(state.maxHp,state.hp+4);spawnSkillFX(0x34d399,state.playerPos,true);toast(`防御反击成功！${g.ev.name}僵直 0.7 秒！`);}
+              else if (state.dodgeTimer > 0 || state.hardenTimer > 0) toast(state.hardenTimer > 0 ? '全身硬化免疫伤害！' : '闪避成功！');
               else {
-                state.hp = Math.max(0, state.hp - g.atk);
+                const domainHit=g.domainLevel>0 && g.mesh.position.distanceTo(state.playerPos)<6.1;
+                state.hp = Math.max(0, state.hp - (domainHit ? g.atk : g.atk));
                 triggerJumpscare('#' + g.ev.color.toString(16).padStart(6, '0'));
                 toast(`被【${g.ev.name}】击中 -${g.atk} 血量！理智 -3`);
-                if (state.hp <= 0) endGame('魂飞魄散', `你死于 ${g.ev.rank}级【${g.ev.name}】之手。`);
+                if (state.hp <= 0) handlePlayerDeath(`${g.ev.rank}级【${g.ev.name}】`);
               }
             }
           }
@@ -2299,10 +2818,11 @@
           const p = projectiles[i]; p.life -= dt;
           if (state.timeStopTimer <= 0) p.mesh.position.addScaledVector(p.dir, 10.5 * dt);
           if (Math.hypot(p.mesh.position.x - state.playerPos.x, p.mesh.position.z - state.playerPos.z) < 1.15) {
-            if (state.dodgeTimer <= 0 && state.hardenTimer <= 0) {
+            if(state.counterTimer>0 && activeGhostEntity){activeGhostEntity.stunTimer=.7;castPose(5);state.counterTimer=0;toast(`弹幕反击成功！${activeGhostEntity.ev.name}僵直 0.7 秒！`);}
+            else if (state.dodgeTimer <= 0 && state.hardenTimer <= 0) {
               state.hp = Math.max(0, state.hp - p.dmg);
               flash('rgba(220,20,40,0.5)'); toast(`被远程鬼弹击中 -${p.dmg} 血量！`);
-              if (state.hp <= 0) endGame('魂飞魄散', '被远程阴火鬼弹击杀。');
+              if (state.hp <= 0) handlePlayerDeath('远程阴火鬼弹');
             }
             scene.remove(p.mesh); projectiles.splice(i, 1); continue;
           }
@@ -2310,9 +2830,7 @@
         }
 
         // 兜底检查血量归零立刻结束
-        if (state.hp <= 0 && !state.gameOver) {
-          endGame('魂飞魄散', '你的魂魄值已归零，游戏结束。');
-        }
+        if (state.hp <= 0 && !state.gameOver) handlePlayerDeath('魂魄值归零');
         // 鬼界入口靠近提示
         const distPortalNow = Math.hypot(state.playerPos.x - PORTAL_POS.x, state.playerPos.z - PORTAL_POS.z);
         const tBadge = document.getElementById('target-badge');
@@ -2323,17 +2841,30 @@
           tBadge.textContent = state.world === 'human'
             ? (getHighestRankIdx() < RANKS.indexOf('B') ? '鬼界入口：需契约 B 级及以上鬼灵（按E查看）' : '鬼界入口：已达门槛，按 [E] 进入')
             : '阴阳界门：按 [E] 返回人间';
-        } else if (activeGhostEntity && activeGhostEntity.mesh.position.distanceTo(state.playerPos) < 10) {
+        } else if (activeGhostEntities.length && (activeGhostEntity = activeGhostEntities.filter(g=>g.mesh && g.mesh.visible).sort((a,b)=>a.mesh.position.distanceTo(state.playerPos)-b.mesh.position.distanceTo(state.playerPos))[0]) && activeGhostEntity.mesh.position.distanceTo(state.playerPos) < 10) {
           cRing.classList.add('active');
           tBadge.classList.remove('hidden');
-          tBadge.textContent = `[${activeGhostEntity.ev.rank}级] ${activeGhostEntity.ev.name} [T对话/E契约/F鬼击]`;
+          tBadge.textContent = `[${activeGhostEntity.ev.rank}级] ${activeGhostEntity.ev.name} · 按 E 对话`;
         } else {
-          cRing.classList.remove('active');
-          tBadge.classList.add('hidden');
+          // 恢复诡异光柱提示：附近尚未触发的媒介也要显示等级、名称和交互说明。
+          const nearbyBeacon = getWorldEvents(state.world)
+            .filter(ev => !state.resolvedEvents.includes(ev.id) && !activeGhostEntities.some(g => g.ev.id === ev.id))
+            .map(ev => ({ ev, distance: Math.hypot(state.playerPos.x - ev.x, state.playerPos.z - ev.z) }))
+            .filter(item => item.distance < 13)
+            .sort((a,b) => a.distance - b.distance)[0];
+          if (nearbyBeacon) {
+            cRing.classList.add('active');
+            tBadge.classList.remove('hidden');
+            tBadge.textContent = `诡异光柱 · [${nearbyBeacon.ev.rank}级] ${nearbyBeacon.ev.name} · 靠近后按 E 查看/触发`;
+          } else {
+            cRing.classList.remove('active');
+            tBadge.classList.add('hidden');
+          }
         }
-        drawRadar(); updateHUD(); renderer.render(scene, camera);
+        updateCast(dt,now); visualWeather(dt,now); updateRealm(dt,now); resolveDefeatedGhosts(); updateBurst(dt); if(now-lastHudPaint>90){drawRadar();updateHUD();lastHudPaint=now;} renderer.render(scene, camera);
       }
 
+      document.getElementById('btn-god-powers').addEventListener('click',showGodPowers);
       window.addEventListener('load', () => { rebuildEventMarkers(); lastTime = performance.now(); animate(lastTime); });
     })();
   </script>
