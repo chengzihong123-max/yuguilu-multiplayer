@@ -324,9 +324,9 @@
       <button id="btn-counter" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-emerald-950/90 border-2 border-emerald-400/85 text-emerald-100 shadow-lg"><span>防御反击</span><span class="text-[10px] opacity-80">R</span></button>
       <button id="btn-dodge" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-cyan-950/85 border-2 border-cyan-400/75 text-cyan-100 shadow-lg"><span>闪避</span><span class="text-[10px] opacity-80">Space</span></button>
       <button id="btn-talk" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-amber-950/85 border-2 border-amber-400/75 text-amber-100 shadow-lg"><span>对话</span><span class="text-[10px] opacity-80">T</span></button>
-      <button id="btn-lock" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-emerald-950/85 border-2 border-emerald-400/75 text-emerald-100 shadow-lg"><span>锁定</span><span id="lock-state" class="text-[10px] opacity-90">关</span></button>
-      <button id="btn-skill" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-purple-950/90 border-2 border-purple-400/85 text-purple-100 shadow-lg"><span>鬼技</span><span id="skill-cd-label" class="text-[10px] opacity-90">Q</span></button>
-      <button id="btn-skill-switch" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-indigo-950/90 border-2 border-indigo-400/85 text-indigo-100 shadow-lg"><span>切换鬼技</span><span id="skill-slot-label" class="text-[10px] opacity-90">1/2</span></button>
+      <button id="btn-lock" title="锁定目标 (L)" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-emerald-950/85 border-2 border-emerald-400/75 text-emerald-100 shadow-lg"><span>锁定</span><span id="lock-state" class="text-[10px] opacity-90">关</span></button>
+      <button id="btn-skill" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-purple-950/90 border-2 border-purple-400/85 text-purple-100 shadow-lg"><span id="current-skill-name">鬼技</span><span id="skill-cd-label" class="text-[10px] opacity-90">Q</span></button>
+      <button id="btn-skill-switch" title="切换鬼技 (X)" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-indigo-950/90 border-2 border-indigo-400/85 text-indigo-100 shadow-lg"><span>切换鬼技</span><span id="skill-slot-label" class="text-[10px] opacity-90">1/2</span></button>
       <button id="btn-kill" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-red-950/90 border-2 border-red-500/85 text-red-100 shadow-lg"><span>鬼击</span><span id="atk-cd-label" class="text-[10px] opacity-90">F</span></button>
       <button id="btn-realm" class="act-btn w-16 h-16 text-xs bg-red-950 border-2 border-red-400 text-red-100">鬼域<span id="realm-cd">开启</span></button><button id="btn-interact" class="act-btn w-16 h-16 sm:w-[70px] sm:h-[70px] text-xs bg-amber-600/90 border-2 border-yellow-300/90 text-black shadow-lg"><span>契约</span><span class="text-[10px] font-bold">E</span></button>
     </div>
@@ -1538,6 +1538,33 @@
         toast('已解除控制！');
       }
 
+      let previousCaster = null, equippedKey = null;
+      function currentSkills() {
+        const g = state.contracted[state.activeGhostIdx] || state.contracted[0];
+        if (previousCaster !== g) {
+          state.selectedSkillSlot = 0;
+          previousCaster = g;
+        }
+        if (!g) return [];
+        if (!g.skillSet?.length) g.skillSet = makeGhostSkillSet({id:g.evId||g.name, name:g.name, rank:g.rank});
+        if (!g.skillSet[state.selectedSkillSlot]) state.selectedSkillSlot = 0;
+        return g.skillSet;
+      }
+      function paintSkill() {
+        const skills = currentSkills(), slot = state.selectedSkillSlot;
+        const name = skills[slot]?.name || '';
+        document.getElementById('skill-slot-label').textContent = skills.length ? (slot+1)+'/'+skills.length : '未契约';
+        document.getElementById('current-skill-name').textContent = name.split('·').pop().slice(0,4) || '鬼技';
+        document.getElementById('btn-skill').setAttribute('aria-label', name ? '施放 '+name : '尚未契约');
+      }
+      function cycleSkill() {
+        if (!state.running || state.paused || state.gameOver) return;
+        const skills = currentSkills();
+        if (!skills.length) return toast('尚未契约鬼灵');
+        state.selectedSkillSlot = (state.selectedSkillSlot + 1) % skills.length;
+        paintSkill();
+        toast(skills[state.selectedSkillSlot].name);
+      }
       function updateHUD() {
         document.getElementById('world-badge').textContent = (WORLD_MAP[state.world] ? WORLD_MAP[state.world].name : '人间 · 侵袭界');
         document.getElementById('identity-badge').textContent = `驭鬼者 (${state.contracted.length}/${MAX_CONTRACTS})`;
@@ -1557,8 +1584,7 @@
         const skillBtn = document.getElementById('btn-skill');
         const atkBtn = document.getElementById('btn-kill');
         document.getElementById('skill-cd-label').textContent = state.skillCd > 0 ? state.skillCd.toFixed(1) + 's' : 'Q';
-        const slotLabel = document.getElementById('skill-slot-label');
-        if(slotLabel){const sg=state.contracted[state.activeGhostIdx];const total=sg?(sg.skillSet?.length||(['S','SS','SSS'].includes(sg.rank)?3:2)):2;slotLabel.textContent=`${(state.selectedSkillSlot%total)+1}/${total}`;}
+        paintSkill();
         document.getElementById('atk-cd-label').textContent = state.attackCd > 0 ? state.attackCd.toFixed(1) + 's' : 'F';
         if (skillBtn) skillBtn.style.opacity = state.skillCd > 0 ? '0.62' : '1';
         if (atkBtn) atkBtn.style.opacity = state.attackCd > 0 ? '0.62' : '1';
@@ -1589,6 +1615,10 @@
         } else gCard.classList.add('hidden');
 
         const eqWrap = document.getElementById('equipped-slots');
+        // Keep the touched button mounted between pointerdown and click.
+        const key = JSON.stringify([state.activeGhostIdx,state.contracted.map(g=>[g.evId,g.rank,g.name])]);
+        if (key === equippedKey) return;
+        equippedKey = key;
         if (state.contracted.length === 0) {
           eqWrap.innerHTML = `<div class="panel-glass rounded-lg px-2 py-1 text-[10px] text-stone-400">凡人无鬼</div>`;
         } else {
@@ -1607,6 +1637,7 @@
             const idx = Number(b.dataset.rel);
             const removed = state.contracted[idx];
             if (!removed) return;
+            if (idx < state.activeGhostIdx) state.activeGhostIdx--;
             state.contracted.splice(idx, 1);
             if (state.activeGhostIdx >= state.contracted.length) state.activeGhostIdx = state.contracted.length - 1;
             toast(`已与【${removed.name}】解除契约（当前 ${state.contracted.length}/${MAX_CONTRACTS}）`);
@@ -2044,7 +2075,7 @@
         if (state.corruption >= 100) { endGame('鬼复苏失控', '过度频繁催动鬼技，体内厉鬼彻底复苏反噬！'); return; }
         flash(g.hex + '55');
 
-        const skillList = g.skillSet && g.skillSet.length ? g.skillSet : makeGhostSkillSet({id:g.evId||g.name,idx:0,name:g.name,rank:g.rank});
+        const skillList = currentSkills();
         const sk = skillList[state.selectedSkillSlot] || skillList[0];
         castPose(2,sk.effectType||0); spawnSkillFX(g.color,activeGhostEntity?.mesh.position||state.playerPos,true,(sk.effectType||0)%6); applyUniqueSkillEffect(sk,'player',g,activeGhostEntity);resolveDefeatedGhosts();updateHUD();
       }
@@ -2210,9 +2241,20 @@
       const stopJoy = e => { if (e && e.pointerId !== joyId) return; joyId = null; state.joy.x = 0; state.joy.y = 0; joyKnob.style.transform = 'translate(0,0)'; };
       joyZone.addEventListener('pointerup', stopJoy); joyZone.addEventListener('pointercancel', stopJoy);
 
+      joyZone.addEventListener('lostpointercapture', stopJoy);
+      lookZone.addEventListener('lostpointercapture', stopLook);
+      function resetInput() {
+        stopJoy(); lookId = null;
+        for (const k of Object.keys(state.keys)) state.keys[k] = false;
+      }
+      window.addEventListener('blur',resetInput);
+      document.addEventListener('visibilitychange',()=>{if(document.hidden) resetInput();});
+
       // 键盘与按钮
       window.addEventListener('keydown', e => {
+        if (state.paused || e.target.closest?.('input,textarea,[contenteditable]')) return;
         const k = e.key.toLowerCase(); state.keys[k] = true;
+        if (k === 'x' && !e.repeat) cycleSkill();
         if (!state.running || state.gameOver) return;
         if (k === ' ') { e.preventDefault(); performDodge(); }
         if (k === 'e') tryInteract();
@@ -2220,7 +2262,8 @@
         if (k === 'f') performGhostAttack();
         if (k === 'q') useSkill();
         if (k === 'v') { state.thirdPerson = !state.thirdPerson; updateHUD(); }
-        if (k === 'r') { toggleLock(); }
+        if (k === 'l' && !e.repeat) toggleLock();
+        if (k === 'r' && !e.repeat) performCounter();
         if (k === 'm') { document.getElementById('btn-map').click(); }
         if (k === 'z' && state.items.pill > 0) { state.items.pill--; state.corruption = Math.max(0, state.corruption - 30); state.san = Math.min(100, state.san + 15); updateHUD(); }
         if (k === 'c' && state.items.incense > 0) { state.items.incense--; state.incenseTimer = 12; updateHUD(); }
@@ -2251,13 +2294,7 @@
       bindActionBtn('btn-interact', tryInteract);
       bindActionBtn('btn-kill', performGhostAttack);
       bindActionBtn('btn-skill', useSkill);
-      bindActionBtn('btn-skill-switch', () => {
-        state.selectedSkillSlot = state.selectedSkillSlot ? 0 : 1;
-        const label = document.getElementById('skill-slot-label');
-        if (label) label.textContent = state.selectedSkillSlot ? '2/2' : '1/2';
-        const ghost = state.contracted[state.activeGhostIdx] || state.contracted[0];
-        toast(ghost ? `已切换：${state.selectedSkillSlot ? (ghost.skill2 || '第二鬼技') : ghost.skill}（按 Q 施放）` : '尚未契约鬼灵');
-      });
+      bindActionBtn('btn-skill-switch', cycleSkill);
       document.getElementById('btn-item-pill').addEventListener('click', () => { if (state.items.pill > 0) { state.items.pill--; state.corruption = Math.max(0, state.corruption - 30); state.san = Math.min(100, state.san + 15); updateHUD(); } });
       document.getElementById('btn-item-incense').addEventListener('click', () => { if (state.items.incense > 0) { state.items.incense--; state.incenseTimer = 12; updateHUD(); } });
       document.getElementById('btn-panel').addEventListener('click', () => { state.paused = true; renderPanel(); document.getElementById('panel-modal').classList.remove('hidden'); });
@@ -2273,7 +2310,6 @@
       document.getElementById('test-save').addEventListener('click',saveTestGame);
       document.getElementById('test-load').addEventListener('click',loadTestGame);
       document.getElementById('test-resume').addEventListener('click',()=>{document.getElementById('test-pause-modal').classList.add('hidden');state.paused=false;});
-      window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')performCounter();});
 
       function startGame() {
         Sound.init();
